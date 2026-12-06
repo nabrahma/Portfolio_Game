@@ -2,19 +2,24 @@
 
 ## The room
 
-`src/art/` draws each object as SVG in one shared space, 2000 by 1080. Every layer has a distance `d`; the monitor glass sits at 1000.
+A Three.js scene in `src/scripts/world/`. There are no model files: every object is built from simple shapes, and every label is drawn on a canvas.
 
-Scrolling moves a camera forward by `c`. A layer at distance `d` grows by `d / (d - c)`, which is ordinary perspective, so near things rush past and the sky barely moves. `scripts/room/camera.ts` does this with one transform per layer and no 3D engine.
+| File | What it holds |
+| --- | --- |
+| `kit.ts` | The look: one toon material (three hard tones, ink-black shadows), plus the modelling helpers |
+| `print.ts` | The print shop: covers, patterns, posters. Posters are real renders, screen-printed into five inks |
+| `props/stage.ts` | The set: sky, table, TV, plant, posters, the name in big letters |
+| `props/things.ts` | Everything on the table, and what each thing does when poked |
+| `moves.ts` | The shared animation moves |
+| `index.ts` | Camera path, pointer, and the loop |
 
-The desktop is real HTML at full window size, scaled down to sit on the glass. When the camera arrives its scale reaches exactly 1, so text stays sharp and everything is clickable.
+Scrolling moves the camera along keyframes in `path()`. The TV glass cuts a hole in the canvas, and the live desktop is real HTML behind it, warped to match the glass every frame. When the camera arrives the warp is exactly 1:1, so text stays sharp and everything is clickable.
 
 ### Add an object
 
-1. Return a `Layer` from a file in `src/art/`, wrapping the part people touch in `toy('my-id', 'What a screen reader says', svg)`.
-2. Add it to the paint order in `src/art/index.ts`.
-3. Add a `my-id` reaction in `scripts/room/toys.ts`.
-
-The achievement counter picks it up by itself.
+1. Write a function in `props/things.ts` that returns a `makeProp(...)`. Give it a `poke`, and an `app` if it should open a program.
+2. Add it to the `props` list in `world/index.ts`.
+3. If it opens something, add it to `tags` in `components/world/World.astro`. If it's a toy, add it to `toys` there, so the keyboard can reach it.
 
 ## The desktop
 
@@ -29,7 +34,7 @@ Anything on the page with `data-open="my-app"` launches it, and `/#my-app` links
 
 ## Sound
 
-There are no audio files. `audio/songs.ts` holds chords, melodies and drum patterns as data, and `audio/engine.ts` schedules them on a synth. Clicks in the room play notes from the current chord, so they stay in key.
+There are no audio files. `audio/songs.ts` holds six songs as data. `audio/instruments.ts` computes each instrument note by note: the guitar is a Karplus-Strong string, the hum is a vowel filter. `audio/engine.ts` plays them through a pretend tape machine with wobble, crackle and rain. Clicks in the room pluck notes from the current chord, and the drum machine's cubes jump on real drum hits.
 
 ## Labs
 

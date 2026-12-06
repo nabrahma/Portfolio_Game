@@ -1,52 +1,102 @@
-// Wires the page together: scroll, camera, power, sound, and the way in and out of the monitor.
+// Wires the page together: scroll, room, power, sound, and the way in and out of the TV.
 import { gsap } from 'gsap';
 import Lenis from 'lenis';
 import { audio } from './audio/engine';
-import { createCamera, DOCK } from './room/camera';
-import { burst, initToys, say } from './room/toys';
-import { initSecrets, toast } from './room/secrets';
-import { initWM, openApp } from './os/wm';
-import { initWallpaper } from './os/wallpaper';
 import { initApps } from './apps';
+import { initWallpaper } from './os/wallpaper';
+import { initWM, openApp } from './os/wm';
+import { confetti, discover, hush, initSecrets, say, toast } from './ui';
+import { createWorld, DOCK, STOPS } from './world';
+import type { Prop } from './world/kit';
+import { calm } from './world/moves';
 
 const $ = (id: string) => document.getElementById(id)!;
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 history.scrollRestoration = 'manual';
 scrollTo(0, 0);
 
-// ------------------------------------------------------------- scroll and camera
-const lenis = new Lenis({ lerp: still ? 1 : 0.09, wheelMultiplier: 0.9 });
+const lenis = new Lenis({ lerp: calm ? 1 : 0.085, wheelMultiplier: 0.85 });
 gsap.ticker.add((t) => lenis.raf(t * 1000));
 gsap.ticker.lagSmoothing(0);
 
-const room = [$('scene'), $('p-head'), $('p-foot'), $('burst')];
-let visits = 0;
-let pending: string | null = null;
-
-const cam = createCamera((inside) => {
-  document.body.classList.toggle('inside', inside);
-  $('os').inert = !inside;
-  room.forEach((el) => (el.inert = inside));
-  if (!inside) return;
-  audio.sfx.open();
-  if (pending) { const id = pending; pending = null; setTimeout(() => openApp(id), 250); }
-  else if (!visits) setTimeout(() => document.body.classList.contains('inside') && openApp('about', document.querySelector('[data-open=about]')), 450);
-  visits++;
-});
+initWallpaper();
+initWM();
+initApps();
 $('os').inert = true;
-lenis.on('scroll', () => cam.set(lenis.limit ? lenis.scroll / lenis.limit : 0));
 
-const goIn = (app?: string) => {
-  if (app) pending = app;
-  if (cam.inside && app) { pending = null; openApp(app); return; }
-  lenis.scrollTo(lenis.limit * 0.97, { duration: still ? 0 : 3.2, easing: (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2), force: true });
+// ------------------------------------------------------------- the room
+let visits = 0, pending: string | null = null, on = false;
+const scrolled = () => (lenis.limit ? lenis.scroll / lenis.limit : 0);
+const launch = (id: string) => {
+  if (id === 'resume') { location.href = '/resume'; return; }
+  const [app, sub] = id.split(':');
+  openApp(app);
+  if (sub) document.getElementById(`gt-${sub}`)?.click();
 };
-const goOut = () => lenis.scrollTo(0, { duration: still ? 0 : 2.8, force: true });
 
+const world = await createWorld($('room') as HTMLCanvasElement, JSON.parse($('room-pics').textContent!), {
+  progress: (k) => { $('veil-bar').style.width = `${Math.round(k * 100)}%`; },
+  hover: (p) => { if (!p) return; },
+  poke: (p, hit, x, y) => touch(p, hit, x, y),
+  dock(inside) {
+    document.body.classList.toggle('inside', inside);
+    $('os').inert = !inside;
+    $('over').inert = inside;
+    hush();
+    if (!inside) return;
+    audio.sfx.open();
+    if (pending) { const id = pending; pending = null; setTimeout(() => launch(id), 200); }
+    else if (!visits) setTimeout(() => document.body.classList.contains('inside') && openApp('about', document.querySelector('[data-open=about]')), 350);
+    visits++;
+  },
+}).catch((err) => { console.warn('No WebGL, going straight to the desktop.', err); return null; });
+
+function touch(p: Prop, hit: Parameters<Prop['poke']>[0], x: number, y: number) {
+  audio.wake();
+  const line = p.poke(hit);
+  discover(p.id);
+  if (line && line !== ' ') say(line, x, y);
+  if (p.id === 'tv') { if (on) goIn(); else setPower(true); return; }
+  if (p.app && line !== ' ') setTimeout(() => goIn(p.app), calm ? 0 : 750);
+}
+const onScreen = (el: Element) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top] as const; };
+
+function goIn(app?: string) {
+  if (app === 'resume') { launch(app); return; }
+  if (app) pending = app;
+  if (world?.inside) { if (app) { pending = null; launch(app); } return; }
+  if (!on) setPower(true, true);
+  hush();
+  world?.fly(1, () => lenis.scrollTo(lenis.limit, { immediate: true, force: true }));
+}
+function goOut() { world?.fly(0, () => lenis.scrollTo(0, { immediate: true, force: true })); }
+
+if (world) {
+  initSecrets(world.props.map((p) => p.id));
+  document.querySelectorAll<HTMLElement>('[data-tag]').forEach((b) => b.addEventListener('click', () => touch(world.find(b.dataset.tag!), null, ...onScreen(b))));
+  document.querySelectorAll<HTMLElement>('[data-toy]').forEach((b) => b.addEventListener('click', () => touch(world.find(b.dataset.toy!), null, 200, innerHeight - 90)));
+  document.querySelectorAll<HTMLElement>('[data-go]').forEach((b) => b.addEventListener('click', () => goIn(b.dataset.go)));
+} else {
+  // No WebGL: the desktop is the whole site.
+  Object.assign($('screen').style, { width: '100vw', height: '100vh' });
+  Object.assign($('os').style, { width: '100vw', height: '100vh' });
+  document.body.classList.add('inside');
+  $('screen').style.setProperty('--in', '1');
+  $('os').inert = false;
+  $('room').hidden = true;
+  $('track').style.height = '0';
+  $('step-out').hidden = true;
+}
+
+const stops = [...document.querySelectorAll<HTMLElement>('[data-stop]')];
+const follow = () => {
+  const p = scrolled();
+  world?.set(p);
+  $('hello').classList.toggle('gone', p > 0.04);
+  $('over').classList.toggle('scrolled', p > 0.04);
+  stops.forEach((s, i) => { const show = p > STOPS[i][0] && p < STOPS[i][1]; if (show === s.inert) { s.inert = !show; s.classList.toggle('on', show); if (show) audio.pluck(i * 2); } });
+};
+lenis.on('scroll', follow);
 $('enter').addEventListener('click', () => goIn());
-$('screen').addEventListener('click', () => { if (!cam.inside) { if (on) goIn(); else setPower(true); } });
-$('burst').addEventListener('click', () => { burst(innerWidth - 120, innerHeight - 120, 22); audio.wake(); audio.sfx.win(); goIn('mail'); });
 $('step-out').addEventListener('click', goOut);
 document.addEventListener('step-out', goOut);
 
@@ -58,59 +108,40 @@ document.querySelectorAll<HTMLElement>('.win').forEach((w) => w.addEventListener
   }
   e.preventDefault();
 }, { passive: false }));
-
 // On phones an open window owns the screen, so the page behind it must not move.
 new MutationObserver(() => {
-  const lock = innerWidth <= 760 && cam.inside && !!document.querySelector('.win:not([hidden])');
+  const lock = innerWidth <= 760 && !!world?.inside && !!document.querySelector('.win:not([hidden])');
   document.documentElement.style.overflow = lock ? 'hidden' : '';
-  lock ? lenis.stop() : lenis.start();
+  if (lock) lenis.stop(); else lenis.start();
 }).observe($('wins'), { subtree: true, attributes: true, attributeFilter: ['hidden'] });
 
 // ------------------------------------------------------------- power
-let on = false;
 let tl: gsap.core.Timeline | null = null;
 function setPower(v: boolean, fast = false) {
   on = v;
   tl?.kill();
-  const boot = $('boot'), line = boot.querySelector('.boot-line'), inn = boot.querySelector('.boot-in'), bar = boot.querySelector('.boot-bar i'), led = document.querySelector('.led');
-  led?.setAttribute('fill', v ? '#6ccb3f' : '#a93b22');
-  if (!v) {
-    audio.sfx.off();
-    tl = gsap.timeline()
-      .set(line, { scaleX: 1, scaleY: 60, opacity: 1 })
-      .to(line, { scaleY: 1, duration: 0.12 }, 0).to(line, { scaleX: 0, duration: 0.18 })
-      .set(boot, { autoAlpha: 1 }, 0).set(inn, { opacity: 0 }, 0)
-      .to('#dark', { opacity: 0.8, duration: 0.6 }, 0);
-    return;
-  }
+  world?.led(v);
+  document.body.dataset.power = v ? 'on' : 'off';
+  const boot = $('boot'), line = boot.querySelector('.boot-line');
+  if (!v) { audio.sfx.off(); gsap.set(boot, { autoAlpha: 1 }); return; }
   audio.sfx.power();
   tl = gsap.timeline()
     .set(boot, { autoAlpha: 1 })
-    .fromTo(line, { scaleX: 0, scaleY: 1, opacity: 1 }, { scaleX: 1, duration: 0.2, ease: 'power3.in' })
-    .to(line, { scaleY: 140, duration: 0.16, ease: 'power2.in' })
-    .to(line, { opacity: 0, duration: 0.35 })
-    .to('#dark', { keyframes: { opacity: [0.8, 0.35, 0.65, 0.1, 0.3, 0] }, duration: 0.9 }, 0.35)
-    .set(inn, { opacity: 1 }, 0.4)
-    .fromTo(bar, { width: '0%' }, { width: '100%', duration: 1.2, ease: 'steps(14)' }, 0.55)
-    .to(inn, { opacity: 0, duration: 0.15 }, '+=0.15')
-    .to(boot, { autoAlpha: 0, duration: 0.4 });
-  if (fast || still) tl.progress(1);
+    .fromTo(line, { scaleX: 0, scaleY: 1, opacity: 1 }, { scaleX: 1, duration: 0.22, ease: 'power3.in' })
+    .to(line, { scaleY: 200, duration: 0.18, ease: 'power2.in' })
+    .to(boot, { autoAlpha: 0, duration: 0.35 });
+  if (fast || calm) tl.progress(1);
 }
-document.addEventListener('power-toggle', () => {
-  setPower(!on);
-  say(document.querySelector('[data-toy=power]')!, on ? 'Good morning.' : 'Good night.');
-});
 
 // ------------------------------------------------------------- sound
 // Browsers only allow audio after a gesture, so music starts with the first click, unless it was turned off before.
 const wants = () => localStorage.getItem('nb-music') !== 'off';
-const ownButton = '[data-sound], [data-toy=walkman], [data-m], [data-song]';
 const first = (e: Event) => {
   if (e instanceof KeyboardEvent && ['Tab', 'Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
   removeEventListener('click', first, true);
   removeEventListener('keydown', first, true);
   audio.wake();
-  if (wants() && !(e.target as Element).closest?.(ownButton)) audio.play();
+  if (wants() && !(e.target as Element).closest?.('[data-sound], [data-m], [data-song]')) audio.play();
 };
 addEventListener('click', first, true);
 addEventListener('keydown', first, true);
@@ -119,7 +150,6 @@ let saved = false;
 audio.onChange(() => {
   document.body.classList.toggle('playing', audio.playing);
   document.querySelectorAll('[data-sound]').forEach((b) => b.setAttribute('aria-pressed', String(audio.playing)));
-  document.querySelectorAll('[data-sound-label]').forEach((b) => (b.textContent = audio.playing ? 'on' : 'off'));
   document.querySelectorAll('[data-track]').forEach((b) => (b.textContent = audio.playing ? audio.song.title : 'Music'));
   if (saved || !audio.playing) localStorage.setItem('nb-music', audio.playing ? 'on' : 'off');
   saved = true;
@@ -128,50 +158,31 @@ document.addEventListener('visibilitychange', () => { if (audio.ctx) void (docum
 document.addEventListener('click', (e) => { if ((e.target as Element).closest('.os button, .os .btn')) audio.sfx.click(); });
 
 // ------------------------------------------------------------- odds and ends
-function grain() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 180;
-  const g = c.getContext('2d')!, d = g.createImageData(180, 180);
-  for (let i = 0; i < d.data.length; i += 4) {
-    const v = Math.random();
-    d.data[i] = d.data[i + 1] = d.data[i + 2] = v > 0.5 ? 255 : 0;
-    d.data[i + 3] = Math.random() * (v > 0.5 ? 70 : 150);
-  }
-  g.putImageData(d, 0, 0);
-  $('grain').style.backgroundImage = `url(${c.toDataURL()})`;
-}
-
 const clock = () => ($('os-clock').textContent = `${new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' })} IST`);
 clock();
 setInterval(clock, 15000);
-addEventListener('pointermove', (e) => { if (cam.inside) $('ruler-mark').style.transform = `translateX(${e.clientX}px)`; });
-
+addEventListener('pointermove', (e) => { if (world?.inside) $('ruler-mark').style.transform = `translateX(${e.clientX}px)`; });
 let sacks = 0;
 $('trash').addEventListener('click', () => toast('Trash is empty', ['I ship everything.', 'Still empty.', 'Stop digging.', 'Fine. There was one GDD. It was 80 pages.'][sacks++ % 4]));
-
-const party = () => {
-  audio.play(1);
-  for (let i = 0; i < 9; i++) setTimeout(() => burst(Math.random() * innerWidth, Math.random() * innerHeight * 0.7, 18), i * 280);
-};
+const party = () => { for (let i = 0; i < 9; i++) setTimeout(() => confetti(Math.random() * innerWidth, Math.random() * innerHeight * 0.7), i * 280); };
 document.addEventListener('party', party);
 const code = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
 let at = 0;
 addEventListener('keydown', (e) => { at = e.key === code[at] ? at + 1 : e.key === code[0] ? 1 : 0; if (at === code.length) { at = 0; toast('Cheats enabled', 'Infinite lives. Finite chai.'); party(); } });
 
-// ------------------------------------------------------------- go
-grain();
-initWallpaper();
-initWM();
-initApps();
-initToys($('scene'), () => cam.inside);
-initSecrets($('scene').querySelectorAll('.toy').length);
-
-const deep = location.hash.slice(1);
-if (deep && document.getElementById(`win-${deep}`)) {
+// ------------------------------------------------------------- curtain up
+lenis.resize();
+const deep = location.hash.slice(1), direct = deep && document.getElementById(`win-${deep}`);
+if (direct) {
   // A link like /#games goes straight to that program.
   setPower(true, true);
   pending = deep;
-  requestAnimationFrame(() => { lenis.resize(); lenis.scrollTo(lenis.limit * 0.97, { immediate: true, force: true }); cam.set(Math.max(DOCK + 0.05, lenis.scroll / lenis.limit)); });
+  world?.skipIntro();
+  if (world) { lenis.scrollTo(lenis.limit, { immediate: true, force: true }); world.set(Math.max(DOCK + 0.01, scrolled())); } else launch(deep);
 } else {
-  gsap.delayedCall(still ? 0 : 0.9, () => setPower(true));
+  setPower(false);
+  gsap.delayedCall(calm ? 0 : 0.35, () => setPower(true));
+  world?.enter();
 }
+gsap.to('#veil', { clipPath: 'circle(0% at 50% 50%)', duration: calm ? 0 : 0.7, ease: 'power3.in', startAt: { clipPath: 'circle(120% at 50% 50%)' }, onComplete: () => $('veil').remove() });
+document.body.classList.add('ready');

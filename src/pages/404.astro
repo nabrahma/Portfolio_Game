@@ -1,11 +1,11 @@
 ---
 import Base from '@/layouts/Base.astro';
-import { catLayer } from '@/art/monitor';
+import { catArt } from '@/art/buddy';
 ---
 
 <Base title="404: out of bounds">
   <main>
-    <svg viewBox="1310 640 230 240" aria-hidden="true" set:html={catLayer.svg.replace(/ (role|tabindex|aria-label|data-toy)="[^"]*"/g, '')} />
+    <svg viewBox="1310 640 230 240" aria-hidden="true" set:html={catArt} />
     <h1>Out of bounds</h1>
     <p>You clipped through the floor. It happens.</p>
     <a href="/">Respawn in the room</a>

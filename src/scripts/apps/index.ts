@@ -3,7 +3,7 @@ import { gsap } from 'gsap';
 import { audio, type Stem } from '../audio/engine';
 import { songs } from '../audio/songs';
 import { registerApp } from '../os/wm';
-import { toast } from '../room/secrets';
+import { toast } from '../ui';
 
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!;
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => [...r.querySelectorAll<T>(s)];

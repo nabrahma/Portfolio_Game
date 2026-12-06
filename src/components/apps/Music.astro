@@ -16,7 +16,7 @@ const stems = [['drums', 'Drums'], ['bass', 'Bass'], ['chords', 'Keys'], ['lead'
     </div>
     <div class="mix" role="group" aria-label="Mixer"><span>Remix it</span>{stems.map(([id, n]) => <button data-stem={id} aria-pressed="true">{n}</button>)}</div>
     <ol class="list">{songs.map((s, i) => <li><button data-song={i} style={`--s:${s.color}`}><b>{s.title}</b><span>{s.mood}</span><i>{s.bpm} bpm</i></button></li>)}</ol>
-    <p class="foot">No audio files. These are written as notes and played live by a small synth in this page. Everything you click is tuned to the current chord.</p>
+    <p class="foot">Six lofi songs, written as notes and played live in your browser, right down to the rain. Everything you poke in the room is tuned to the current chord.</p>
   </div>
 </Window>
 

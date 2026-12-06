@@ -1,7 +1,7 @@
 // Window manager: open, close, drag, resize, maximise, focus.
 import { gsap } from 'gsap';
 import { audio } from '../audio/engine';
-import { toast } from '../room/secrets';
+import { toast } from '../ui';
 
 type Hook = { start?: () => void | Promise<void>; stop?: () => void; resize?: () => void };
 const hooks = new Map<string, Hook>();

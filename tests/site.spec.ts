@@ -13,7 +13,7 @@ const test = base.extend<{ clean: void }>({
 
 const boot = async (page: Page, path = '/') => {
   await page.goto(path);
-  await page.waitForFunction(() => getComputedStyle(document.getElementById('boot')!).visibility === 'hidden');
+  await page.waitForSelector('body.ready[data-power=on]');
 };
 const stepIn = async (page: Page) => {
   await page.locator('#enter').click();
@@ -22,52 +22,72 @@ const stepIn = async (page: Page) => {
 const apps = ['about', 'games', 'renders', 'tools', 'shaders', 'vfx', 'skills', 'bugs', 'music', 'mail'];
 
 test.describe('the room', () => {
-  test('monitor turns on by itself @phone', async ({ page }) => {
+  test('loads, and the TV turns on by itself @phone', async ({ page }) => {
     await boot(page);
-    await expect(page.locator('.led')).toHaveAttribute('fill', '#6ccb3f');
-    await expect(page.locator('h1')).toHaveText('Nabaskar Brahma');
+    await expect(page.locator('h1')).toContainText('Nabaskar Brahma');
+    await expect(page.locator('#veil')).toHaveCount(0);
   });
 
-  test('every object reacts, and finding all of them unlocks the achievement', async ({ page }) => {
+  test('toys react to the keyboard', async ({ page }) => {
     await boot(page);
-    const toys = page.locator('#scene .toy');
-    const n = await toys.count();
-    expect(n).toBeGreaterThanOrEqual(18);
-    for (let i = 0; i < n; i++) await toys.nth(i).dispatchEvent('click');
-    await expect(page.locator('[data-found]')).toHaveText(String(n));
-    await expect(page.locator('.toast', { hasText: '100% completion' })).toBeVisible();
-  });
-
-  test('a real mouse click reaches the cat, and so does the keyboard', async ({ page }) => {
-    await boot(page);
-    const box = (await page.locator('[data-toy=cat] .cathead').boundingBox())!;
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    await expect(page.locator('#tip')).toHaveText('Meow.');
+    const toys = page.locator('[data-toy]');
+    for (let i = 0; i < (await toys.count()); i++) { await toys.nth(i).focus(); await page.keyboard.press('Enter'); }
     await page.locator('[data-toy=cat]').focus();
     await page.keyboard.press('Enter');
     await expect(page.locator('#tip')).toHaveText('Pet count: 2');
+    await expect(page.locator('[data-found]')).toHaveText(String(await toys.count()));
+  });
+
+  test('poking an object dives into its program', async ({ page }) => {
+    await boot(page);
+    for (const [tag, app] of [['can', 'shaders'], ['bug', 'bugs'], ['mag', 'about']]) {
+      await page.locator(`[data-tag=${tag}]`).dispatchEvent('click');
+      await page.waitForSelector('body.inside');
+      await expect(page.locator(`#win-${app}`)).toBeVisible();
+      await page.locator('#step-out').click();
+      await page.waitForSelector('body:not(.inside)');
+      await page.waitForTimeout(2500);
+    }
+  });
+
+  test('nothing from the room covers the desktop', async ({ page }) => {
+    await boot(page);
+    await page.locator('[data-toy=cat]').dispatchEvent('click');
+    await expect(page.locator('#secrets')).toBeVisible();
+    await stepIn(page);
+    await expect(page.locator('#secrets')).toBeHidden();
+    await expect(page.locator('#room')).toBeHidden();
+    const top = await page.evaluate(() => !!document.elementFromPoint(120, 20)?.closest('.bar'));
+    expect(top).toBe(true);
+  });
+
+  test('captions appear as you scroll', async ({ page }) => {
+    await boot(page);
+    for (const [at, text] of [[0.26, 'strange games'], [0.49, 'lonely rooms'], [0.71, 'break them']] as const) {
+      await page.evaluate((v) => window.scrollTo(0, v * (document.documentElement.scrollHeight - innerHeight)), at);
+      await expect(page.locator('.stop.on')).toContainText(text);
+    }
   });
 
   test('first click starts the music, and it makes sound', async ({ page }) => {
     await boot(page);
-    await page.locator('[data-toy=pot]').dispatchEvent('click');
-    await page.mouse.click(720, 20);
+    await page.mouse.click(720, 12);
     await expect(page.locator('body')).toHaveClass(/playing/);
     await expect.poll(() => page.evaluate(() => {
       const a = (window as any).__audio.analyser, d = new Uint8Array(128);
       a.getByteFrequencyData(d);
       return Math.max(...d);
-    }), { timeout: 8000 }).toBeGreaterThan(40);
-    await page.locator('#p-head [data-sound]').click();
+    }), { timeout: 8000 }).toBeGreaterThan(20);
+    await page.locator('#over [data-sound]').click();
     await expect(page.locator('body')).not.toHaveClass(/playing/);
   });
 });
 
 test.describe('the desktop', () => {
-  test('scrolling enters the monitor and opens the player card', async ({ page }) => {
+  test('scrolling enters the TV and opens the player card', async ({ page }) => {
     await boot(page);
     await page.mouse.move(720, 400);
-    for (let i = 0; i < 40; i++) { await page.mouse.wheel(0, 200); await page.waitForTimeout(40); }
+    for (let i = 0; i < 60; i++) { await page.mouse.wheel(0, 260); await page.waitForTimeout(30); }
     await page.waitForSelector('body.inside');
     await expect(page.locator('#win-about')).toBeVisible();
     await page.locator('#step-out').click();

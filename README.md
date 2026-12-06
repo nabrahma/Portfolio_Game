@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/nabrahma/Portfolio_Game/actions/workflows/ci.yml/badge.svg)](https://github.com/nabrahma/Portfolio_Game/actions/workflows/ci.yml)
 
-A portfolio you walk into. The monitor in an illustrated room turns on, scrolling flies the camera through the glass, and inside is a working desktop: playable games, 3D art, Blender tools, a shader lab, a VFX lab and a bug hunt. Everything in the room reacts when you touch it.
+A portfolio you walk into. Scroll to fly a camera around a cel-shaded 3D desk and into the TV. Inside is a working desktop: playable games, 3D art, Blender tools, a shader lab, a VFX lab and a bug hunt. Everything on the desk reacts when you poke it, and it all runs on a lofi soundtrack played live in the browser.
 
 **Built with** Astro, TypeScript, GSAP, Lenis, Three.js, WebGL 2 and the Web Audio API.
 
@@ -26,16 +26,16 @@ npm run dev       # http://localhost:4321
 ```
 src/
   content/      All the words and data. Edit these to update the site.
-  art/          The room. Every object is SVG drawn by code.
+  art/          Flat illustrations for the icons, loader and 404
   components/
-    room/       The poster frame and the room
+    world/      The canvas and the words that float over it
     os/         The desktop and its window frame
     apps/       One file per program
   scripts/
-    room/       Camera, toys, achievements
+    world/      The 3D room: look, props, camera
     os/         Window manager, wallpaper shader
-    gl/         Shader lab and VFX lab (Three.js)
-    audio/      The synth, sequencer and songs
+    gl/         Shader lab and VFX lab
+    audio/      Instruments, songs and the player
   pages/        The room, the résumé and the 404
 tests/          Playwright
 docs/           How it works, and how to update it
@@ -45,4 +45,4 @@ Start with [docs/updating.md](docs/updating.md) to change content, or [docs/how-
 
 ## Credits
 
-Type: Dela Gothic One, Michroma, Bricolage Grotesque, Gochi Hand and Modak, all under the SIL Open Font License. The room illustration, icons and music were made for this site.
+Type: Dela Gothic One, Michroma, Bricolage Grotesque, Gochi Hand and Modak, all under the SIL Open Font License. The 3D room, icons and music were made for this site.

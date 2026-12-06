@@ -1,7 +1,8 @@
 ---
-// The live desktop. Scroll glues it to the monitor glass, then it takes over the window.
+// The live desktop. Scroll glues it to the TV glass, then it takes over the window.
 import '@/styles/os.css';
 import { apps, resumeIcon, trashIcon } from '@/content/apps';
+import { buddyHead } from '@/art/buddy';
 import About from '@/components/apps/About.astro';
 import Games from '@/components/apps/Games.astro';
 import Renders from '@/components/apps/Renders.astro';
@@ -60,9 +61,12 @@ const swatches = ['#1b55a8', '#f0438f', '#1d8b32', '#f3923b', '#6b146d', '#e9e5d
     </div>
   </div>
 
-  <div class="boot" id="boot" aria-hidden="true">
-    <div class="boot-in"><b>NB-OS 28</b>Loading game developer<div class="boot-bar"><i></i></div></div>
-    <div class="boot-line"></div>
+  <div class="attract" aria-hidden="true">
+    <div class="at-rings"><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="at-top"><span>NABASKAR TV ✦ CHANNEL 28 ✦ GAMES ✦ SHADERS ✦ TOOLS ✦ NABASKAR TV ✦ CHANNEL 28 ✦ GAMES ✦ SHADERS ✦ TOOLS ✦&nbsp;</span></div>
+    <svg class="at-buddy" viewBox="1650 686 160 134" set:html={buddyHead} />
+    <div class="at-press">PRESS START</div>
+    <div class="at-hud">{apps.map((a) => <svg viewBox="0 0 64 64" style={`background:${a.color}`} set:html={a.icon} />)}</div>
   </div>
-  <div class="crt" aria-hidden="true"></div>
+  <div class="boot" id="boot" aria-hidden="true"><div class="boot-line"></div></div>
 </div>

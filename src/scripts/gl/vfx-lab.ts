@@ -3,9 +3,11 @@
 import * as THREE from 'three';
 import { audio } from '../audio/engine';
 
+THREE.ColorManagement.enabled = false; // poster inks: the hex in code is the hex on screen
+
 const MAX = 3000;
 const PAL = { white: '#fff6d8', yellow: '#f6b631', orange: '#f3923b', red: '#e14b35', pink: '#f0438f', lime: '#6ccb3f', peri: '#6f79dc', smoke: '#4b4543', teal: '#59d6c8' };
-const col = (c: keyof typeof PAL) => new THREE.Color(PAL[c]).convertLinearToSRGB();
+const col = (c: keyof typeof PAL) => new THREE.Color(PAL[c]);
 
 interface P { pos: THREE.Vector3; vel: [number, number, number]; life: number; size: number; c0: keyof typeof PAL; c1: keyof typeof PAL; shape: 0 | 1 | 2 | 3; grav?: number; drag?: number; delay?: number; grow?: number }
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -63,7 +65,7 @@ export function create(host: HTMLElement) {
   }));
   floor.rotation.x = -Math.PI / 2;
   scene.add(floor);
-  const crate = new THREE.Group(), face = ['#c98a4b', '#8f5a2c', '#e2ab68', '#5d3a1c', '#b5783c', '#704620'].map((c) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c).convertLinearToSRGB() }));
+  const crate = new THREE.Group(), face = ['#c98a4b', '#8f5a2c', '#e2ab68', '#5d3a1c', '#b5783c', '#704620'].map((c) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c) }));
   const box = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), face);
   box.add(new THREE.LineSegments(new THREE.EdgesGeometry(box.geometry), new THREE.LineBasicMaterial({ color: 0x151312 })));
   crate.add(box);

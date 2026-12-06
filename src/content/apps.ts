@@ -40,7 +40,7 @@ export const apps: App[] = [
     icon: `<path d="M12 22l10 6M10 38h12M13 54l9-8M52 22l-10 6M54 38H42M51 54l-9-8M25 14l-5-8M39 14l5-8" ${K} fill="none"/><ellipse cx="32" cy="38" rx="15" ry="20" fill="${C.leaf}" ${K}/><path d="M32 22v36" ${K}/><path d="M20 24c2-14 22-14 24 0z" fill="${C.ink}"/><circle cx="26" cy="36" r="3" fill="${C.leaf3}"/><circle cx="38" cy="46" r="3" fill="${C.leaf3}"/>`,
   },
   {
-    id: 'music', name: 'Music', title: 'nb_tunes', color: '#d96fd2', w: 620, h: 560,
+    id: 'music', name: 'Music', title: 'nb_tunes', color: '#d96fd2', w: 640, h: 740,
     icon: `${sh('M5 16h54v36H5z')}<rect x="5" y="16" width="54" height="36" rx="4" fill="${C.magenta}" ${K}/><rect x="12" y="22" width="40" height="18" fill="${C.paper}" ${K}/><circle cx="22" cy="31" r="5" fill="${C.ink}"/><circle cx="42" cy="31" r="5" fill="${C.ink}"/><path d="M16 52l4-8h24l4 8" fill="${C.plum}" ${K}/>`,
   },
   {
