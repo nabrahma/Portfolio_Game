@@ -29,4 +29,9 @@ In `games.ts`, add screenshots as `src/assets/games/dealer-of-numbers-1.webp` an
 
 ## Publishing
 
-Import the repository at vercel.com. No settings needed: it detects Astro and finds its own address. Any static host works too. Build with `npm run build`, serve `dist/`, and set `SITE_URL`.
+1. At [vercel.com/new](https://vercel.com/new), import `nabrahma/Portfolio_Game`.
+2. Press **Deploy**. `vercel.json` already holds the settings, and the site finds its own address.
+
+After that, every push to `main` goes live by itself. To hide unfinished work, add `PUBLIC_ONLY_DONE` = `true` under Settings, Environment Variables, then redeploy.
+
+Any static host works too: run `npm run build`, serve `dist/`, and set `SITE_URL`.

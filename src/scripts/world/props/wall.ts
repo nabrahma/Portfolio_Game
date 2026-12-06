@@ -66,7 +66,7 @@ export function photoLine(scene: THREE.Object3D, img: Pics): Prop[] {
 
 // ------------------------------------------------------------- football
 export function jersey(): Prop {
-  const p = makeProp('jersey', 'Number 10', 13.15, 2.85, Z, 0, { top: 3.3 }), w = 2.75, h = 3.2;
+  const p = makeProp('jersey', 'Messi 10', 13.15, 2.85, Z, 0, { top: 3.3 }), w = 2.75, h = 3.2;
   add(p.in, box(w + 0.22, h + 0.22, 0.18, 0.02), C.ink, 0, h / 2, 0);
   decal(p.in, w, h, label.jersey(), 0, h / 2, 0.11, 'front', { glow: 1 });
   shade(p.in, w + 0.24, h + 0.24, 0.22);

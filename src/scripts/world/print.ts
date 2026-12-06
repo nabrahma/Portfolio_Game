@@ -119,7 +119,7 @@ export const label = {
     g.strokeStyle = C.ink; g.lineWidth = 7; g.lineJoin = 'round'; g.stroke(body);
     g.lineWidth = 15; g.strokeStyle = C.gold; g.beginPath(); g.moveTo(252, 74); g.bezierCurveTo(290, 108, 350, 108, 388, 74); g.stroke();
     g.lineWidth = 11; g.beginPath(); g.moveTo(62, 190); g.moveTo(112, 292); g.lineTo(60, 184); g.moveTo(528, 292); g.lineTo(580, 184); g.stroke();
-    type(g, 'BRAHMA', w / 2, 182, 62, C.gold, { max: 250 });
+    type(g, 'MESSI', w / 2, 182, 62, C.gold, { max: 250 });
     type(g, '10', w / 2, 384, 290, C.gold);
   }),
   scarf: () => print(1600, 232, (g, w, h) => {
