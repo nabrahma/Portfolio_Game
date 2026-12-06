@@ -1,0 +1,28 @@
+---
+import Window from '@/components/os/Window.astro';
+const minis: [id: string, name: string][] = [['keepy', 'Keepy-uppy'], ['snake', 'Frog snake'], ['smash', 'Bug smash']];
+---
+
+<Window id="arcade" pad={false}>
+  <div class="arcade" id="arcade">
+    <div class="pick" role="group" aria-label="Choose a game">{minis.map(([id, name]) => <button data-mini={id} aria-pressed="false">{name}</button>)}</div>
+    <canvas width="480" height="320" aria-label="Game screen"></canvas>
+    <footer>
+      <p data-how></p>
+      <dl><dt>Score</dt><dd data-score>0</dd><dt>Best</dt><dd data-best>0</dd></dl>
+    </footer>
+  </div>
+</Window>
+
+<style>
+  .arcade { height: 100%; display: grid; grid-template-rows: auto 1fr auto; background: var(--ink); color: var(--paper); }
+  .pick { display: flex; gap: 4px; padding: 12px 14px 0; flex-wrap: wrap; }
+  .pick button { border: 0; background: #2b2929; color: var(--paper); padding: 11px 18px 12px; font: 700 15px/1 var(--body); min-height: 44px; }
+  .pick button:hover { background: #3b3939; } .pick button[aria-pressed='true'] { background: #d4231d; color: #fff; }
+  canvas { width: 100%; height: 100%; min-height: 0; object-fit: contain; padding: 12px 14px; touch-action: none; cursor: crosshair; }
+  footer { display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 4px 18px 16px; }
+  footer p { margin: 0 !important; font-size: 15px; }
+  dl { display: grid; grid-template-columns: auto auto auto auto; gap: 0 9px; margin: 0; align-items: baseline; white-space: nowrap; }
+  dt { font-size: 14px; } dd { margin: 0 8px 0 0; font: 400 24px/1 var(--display); min-width: 1.3em; font-variant-numeric: tabular-nums; }
+  @container (max-width: 520px) { footer { flex-direction: column; align-items: flex-start; gap: 10px; } }
+</style>

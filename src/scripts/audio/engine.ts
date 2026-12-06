@@ -197,6 +197,15 @@ class Engine {
     g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     s.connect(b).connect(g).connect(this.fx); s.start(t, Math.random() * 0.5, dur + 0.05);
   }
+  /** A stand full of people, swelling and fading. */
+  crowd(dur = 2.5, v = 0.25) {
+    const t = this.now(); if (t === null) return;
+    const c = this.ctx!, g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.22); g.gain.setValueAtTime(v, t + dur * 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    g.connect(this.fx);
+    const roar = this.buf('crowd', () => { const n = c.sampleRate * 4, b = c.createBuffer(2, n, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let sw = 0; for (let i = 0; i < n; i++) { if (i % 900 === 0) sw = 0.6 + Math.random() * 0.4; d[i] = (Math.random() * 2 - 1) * sw; } } return b; });
+    for (const [f, q, k] of [[520, 0.8, 1], [1150, 1.1, 0.6], [2300, 1.4, 0.2]]) { const s = c.createBufferSource(), b = c.createBiquadFilter(), w = c.createGain(); s.buffer = roar; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; w.gain.value = k; s.connect(b).connect(w).connect(g); s.start(t, Math.random() * 0.3, dur + 0.1); }
+  }
   sfx = {
     tick: () => this.tone(700, 0.02, 'triangle', 0.05),
     click: () => this.tone(340, 0.05, 'triangle', 0.12, 0.6),

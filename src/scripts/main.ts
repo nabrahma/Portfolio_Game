@@ -8,7 +8,7 @@ import { initWM, openApp } from './os/wm';
 import { confetti, discover, hush, initSecrets, say, toast } from './ui';
 import { createWorld, DOCK, STOPS } from './world';
 import type { Prop } from './world/kit';
-import { calm } from './world/moves';
+import { calm, voice } from './world/moves';
 
 const $ = (id: string) => document.getElementById(id)!;
 history.scrollRestoration = 'manual';
@@ -30,12 +30,13 @@ const launch = (id: string) => {
   if (id === 'resume') { location.href = '/resume'; return; }
   const [app, sub] = id.split(':');
   openApp(app);
-  if (sub) document.getElementById(`gt-${sub}`)?.click();
+  if (sub) document.querySelector<HTMLElement>(`#gt-${sub}, [data-slug="${sub}"]`)?.click();
 };
 
 const world = await createWorld($('room') as HTMLCanvasElement, JSON.parse($('room-pics').textContent!), {
   progress: (k) => { $('veil-bar').style.width = `${Math.round(k * 100)}%`; },
-  poke: (p, hit, x, y) => touch(p, hit, x, y),
+  poke: (p, hit, x, y, at) => touch(p, hit, x, y, at),
+  say,
   dock(inside) {
     document.body.classList.toggle('inside', inside);
     $('os').inert = !inside;
@@ -49,9 +50,9 @@ const world = await createWorld($('room') as HTMLCanvasElement, JSON.parse($('ro
   },
 }).catch((err) => { console.warn('No WebGL, going straight to the desktop.', err); return null; });
 
-function touch(p: Prop, hit: Parameters<Prop['poke']>[0], x: number, y: number) {
+function touch(p: Prop, hit: Parameters<Prop['poke']>[0], x: number, y: number, at?: Parameters<Prop['poke']>[1]) {
   audio.wake();
-  const line = p.poke(hit);
+  const line = p.poke(hit, at);
   discover(p.id);
   if (line && line !== ' ') say(line, x, y);
   if (p.id === 'tv') { if (on) goIn(); else setPower(true); return; }
@@ -69,7 +70,9 @@ function goIn(app?: string) {
 }
 function goOut() { world?.fly(0, () => lenis.scrollTo(0, { immediate: true, force: true })); }
 
+voice.toast = toast;
 if (world) {
+  (window as unknown as { __world: object }).__world = { toys: () => world.props.filter((p) => !p.app && p.id !== 'tv').map((p) => p.id), poke: (id: string) => touch(world.find(id), null, innerWidth / 2, innerHeight / 2) }; // for the tests
   initSecrets(world.props.map((p) => p.id));
   document.querySelectorAll<HTMLElement>('[data-tag]').forEach((b) => b.addEventListener('click', () => touch(world.find(b.dataset.tag!), null, ...onScreen(b))));
   document.querySelectorAll<HTMLElement>('[data-toy]').forEach((b) => b.addEventListener('click', () => touch(world.find(b.dataset.toy!), null, 200, innerHeight - 90)));

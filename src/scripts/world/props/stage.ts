@@ -1,9 +1,8 @@
-// The set: wall, table, the TV, the name, the two framed renders.
+// The set: wall, table, the TV and the name.
 import { gsap } from 'gsap';
 import * as THREE from 'three';
 import { audio } from '../../audio/engine';
 import { add, box, C, cyl, decal, glyphWidth, letterGeo, makeProp, plane, roundRect, toon, type Prop } from '../kit';
-import { sway } from '../moves';
 import { fill, label, type, worn } from '../print';
 
 export const TV = { x: 0, y: 0.95 + 2.35, z: -1.9, sw: 4.96, sh: 3.1, sy: 0.18 };
@@ -15,8 +14,9 @@ export function room(scene: THREE.Scene) {
   const wall = new THREE.Mesh(plane(90, 40), new THREE.MeshBasicMaterial({ map: paper }));
   wall.position.set(0, 6, -6.3);
   scene.add(wall);
-  const top = add(scene, plane(90, 34), toon('#ffffff', { map: worn('#86837f', '#2a2828', 46, 0.35), repeat: [7, 2.65], mid: 1 }), 0, 0, 10.8, false);
-  top.rotation.x = -Math.PI / 2;
+  // the sheet is slid forward inside the mesh, so the mesh's own centre (which the dot screen scales from) stays mid-table
+  const top = add(scene, plane(90, 34).rotateX(-Math.PI / 2).translate(0, 0, 9.8), toon('#ffffff', { map: worn('#86837f', '#2a2828', 46, 0.35), repeat: [7, 2.65], mid: 1, tone: 0.9 }), 0, 0, 1, false);
+  top.name = 'table';
   // a red desk mat: the one big shape of colour
   const mat = (c: string, x: number, y: number, z: number) => { const m = add(scene, new THREE.ShapeGeometry(roundRect(6.5, 5.1, 0.25) as THREE.Shape), c, x, y, z, false); m.rotation.x = -Math.PI / 2; };
   mat(C.ink, 0.56, 0.012, 3.46);
@@ -57,7 +57,7 @@ export function tv(): { prop: Prop; screen: THREE.Mesh; led: (on: boolean) => vo
   const frame = roundRect(6.4, 4.7, 0.42) as THREE.Shape, hole = new THREE.Path(), HW = 5.5, HH = 3.64, hy = TV.sy;
   hole.moveTo(-HW / 2, -HH / 2 + hy); hole.lineTo(-HW / 2, HH / 2 + hy); hole.lineTo(HW / 2, HH / 2 + hy); hole.lineTo(HW / 2, -HH / 2 + hy); hole.closePath();
   frame.holes.push(hole);
-  add(g, new THREE.ExtrudeGeometry(frame, { depth: 0.5, bevelEnabled: true, bevelThickness: 0.1, bevelSize: 0.09, bevelSegments: 4, curveSegments: 10 }), toon(C.silver, { mid: 0.88 }), 0, 0, -0.1);
+  add(g, new THREE.ExtrudeGeometry(frame, { depth: 0.5, bevelEnabled: true, bevelThickness: 0.1, bevelSize: 0.09, bevelSegments: 4, curveSegments: 10 }), toon(C.silver, { mid: 0.88, tone: 0.8 }), 0, 0, -0.1);
   add(g, box(6.1, 4.45, 2.4, 0.35), C.silver, 0, 0, -1.35);
   add(g, box(4.9, 3.5, 1.3, 0.3), C.grey, 0, -0.1, -2.9);
   const f = funnel(HW, HH, 0.49, TV.sw + 0.12, TV.sh + 0.12, 0.14, toon(C.slate, { dark: 0.5 }));
@@ -92,7 +92,7 @@ export function tv(): { prop: Prop; screen: THREE.Mesh; led: (on: boolean) => vo
 
 // ------------------------------------------------------------- the name
 export function nameLetters(): Prop[] {
-  const face = toon(C.white, { mid: 1, dark: 0.75 }), side = toon(C.grey, { mid: 0.6, dark: 0.3 });
+  const face = toon(C.white, { mid: 1, dark: 0.75, tone: 0.4 }), side = toon(C.grey, { mid: 0.6, dark: 0.3 });
   const build = (id: string, word: string, size: number) => {
     const p = makeProp(id, word, 0, 5.98, -2.6, 0, { top: size });
     const widths = [...word].map((c) => glyphWidth(c) * size * 1.03), total = widths.reduce((a, b) => a + b, 0);
@@ -111,19 +111,4 @@ export function nameLetters(): Prop[] {
   a.p.root.position.x = -full / 2 + a.total / 2;
   b.p.root.position.x = full / 2 - b.total / 2;
   return [a.p, b.p];
-}
-
-// ------------------------------------------------------------- framed renders
-export function frames(img: Record<string, HTMLImageElement | null>): Prop[] {
-  const hang = (id: 'fridge' | 'restroom', title: string, x: number) => {
-    const p = makeProp(id, '3D art', x, 1.25, -6.15, 0, { app: 'renders', top: 4.3 }), w = 3.4, h = 4.25;
-    add(p.in, box(w + 0.26, h + 0.26, 0.16, 0.02), C.ink, 0, h / 2, 0);
-    decal(p.in, w, h, label.framed(img[id], title), 0, h / 2, 0.1, 'front', { glow: 1 });
-    const s = new THREE.Mesh(plane(w + 0.3, h + 0.3), new THREE.MeshBasicMaterial({ color: '#080707' }));
-    s.position.set(0.22, h / 2 - 0.22, -0.1);
-    p.in.add(s);
-    p.poke = () => { sway(p.in, 0.02); audio.hiss(0.2, 1800, 0.12); return 'Nineteen of these inside.'; };
-    return p;
-  };
-  return [hang('restroom', 'Restroom', -9.55), hang('fridge', 'Fridge', 9.55)];
 }

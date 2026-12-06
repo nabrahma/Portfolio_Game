@@ -19,7 +19,7 @@ const stepIn = async (page: Page) => {
   await page.locator('#enter').click();
   await page.waitForSelector('body.inside');
 };
-const apps = ['about', 'games', 'renders', 'tools', 'shaders', 'vfx', 'skills', 'bugs', 'music', 'mail'];
+const apps = ['about', 'games', 'arcade', 'renders', 'tools', 'shaders', 'vfx', 'skills', 'bugs', 'music', 'mail'];
 
 test.describe('the room', () => {
   test('loads, and the TV turns on by itself @phone', async ({ page }) => {
@@ -50,6 +50,34 @@ test.describe('the room', () => {
     }
   });
 
+  test('a poster on the wall opens that render', async ({ page }) => {
+    await boot(page);
+    await page.waitForTimeout(5000);
+    await page.evaluate(() => (window as any).__world.poke('woods'));
+    await page.waitForSelector('body.inside');
+    await expect(page.locator('#vtitle')).toContainText('Alone in the woods');
+  });
+
+  test('penalties keep score', async ({ page }) => {
+    await boot(page);
+    for (let i = 0; i < 12 && (await page.evaluate(() => localStorage.getItem('nb-penalty'))) === null; i++) {
+      await page.evaluate(() => (window as any).__world.poke('goal'));
+      await page.waitForTimeout(2600);
+    }
+    expect(Number(await page.evaluate(() => localStorage.getItem('nb-penalty')))).toBeGreaterThan(0);
+  });
+
+  test('every toy can be poked without breaking', async ({ page }) => {
+    await boot(page);
+    const left = await page.evaluate(() => (window as any).__world.toys());
+    expect(left.length).toBeGreaterThan(10);
+    for (const id of left) await page.evaluate((i) => (window as any).__world.poke(i), id);
+    await page.waitForTimeout(5500);
+    for (const id of left) await page.evaluate((i) => (window as any).__world.poke(i), id);
+    await page.waitForTimeout(1500);
+    await expect(page.locator('body')).not.toHaveClass(/inside/);
+  });
+
   test('nothing from the room covers the desktop', async ({ page }) => {
     await boot(page);
     await page.locator('[data-toy=frog]').dispatchEvent('click');
@@ -71,7 +99,7 @@ test.describe('the room', () => {
 
   test('first click starts the music, and it makes sound', async ({ page }) => {
     await boot(page);
-    await page.mouse.click(720, 12);
+    await page.mouse.click(420, 885); // bare table
     await expect(page.locator('body')).toHaveClass(/playing/);
     await expect.poll(() => page.evaluate(() => {
       const a = (window as any).__audio.analyser, d = new Uint8Array(128);
@@ -136,6 +164,21 @@ test.describe('the desktop', () => {
     for (let i = 0; i < (await bugs.count()); i++) await bugs.nth(i).dispatchEvent('click');
     await expect(page.locator('#bug-count')).toHaveText('All filed. Build rejected.');
     await expect(page.locator('.report:visible')).toHaveCount(7);
+  });
+
+  test('the arcade plays and remembers the best score', async ({ page }) => {
+    await page.goto('/#arcade');
+    const canvas = page.locator('#arcade canvas');
+    await expect(canvas).toBeVisible();
+    await page.waitForTimeout(900);
+    const box = (await canvas.boundingBox())!, ball = [box.x + box.width / 2, box.y + box.height * 0.59] as const;
+    await page.mouse.click(...ball);
+    await page.waitForTimeout(300);
+    await page.mouse.click(...ball);
+    await expect(page.locator('[data-score]')).toHaveText('1');
+    await page.waitForTimeout(4000);
+    expect(await page.evaluate(() => localStorage.getItem('nb-best-keepy'))).toBe('1');
+    for (const id of ['snake', 'smash']) { await page.locator(`[data-mini=${id}]`).click(); await page.keyboard.press('Space'); await page.waitForTimeout(400); }
   });
 
   test('both labs draw something', async ({ page }) => {

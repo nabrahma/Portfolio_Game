@@ -16,7 +16,7 @@ const items = await Promise.all(renders.map(async (r) => ({ ...r, full: (await g
     </div>
     <div class="sheet">
       {items.map((r, i) => (
-        <button class:list={['frame', r.image.width > r.image.height && 'wide']} data-render={i} data-full={r.full} data-title={r.title} data-alt={r.alt}>
+        <button class:list={['frame', r.image.width > r.image.height && 'wide']} data-render={i} data-slug={r.slug} data-full={r.full} data-title={r.title} data-alt={r.alt}>
           <Image src={r.image} alt={r.alt} widths={[320, 640]} sizes={r.image.width > r.image.height ? '460px' : '230px'} quality={80} loading="lazy" />
           <span><i>{String(i + 1).padStart(2, '0')}</i>{r.title}</span>
         </button>

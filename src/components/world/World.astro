@@ -8,11 +8,12 @@ import { frogHead } from '@/art/frog';
 const renders = import.meta.glob<{ default: ImageMetadata }>('../../assets/renders/*.jpg', { eager: true });
 const games = import.meta.glob<{ default: ImageMetadata }>('../../assets/games/*.webp', { eager: true });
 const r = (n: string) => renders[`../../assets/renders/${n}.jpg`].default, g = (n: string) => games[`../../assets/games/${n}.webp`].default;
-const pics: Record<string, ImageMetadata> = { customer: g('customer-service-cover'), holdline: g('hold-the-line-cover'), fridge: r('fridge'), restroom: r('restroom') };
-const srcs = Object.fromEntries(await Promise.all(Object.entries(pics).map(async ([k, src]) => [k, (await getImage({ src, width: k === 'fridge' || k === 'restroom' ? 960 : 520, format: 'webp', quality: 82 })).src])));
+const pics: Record<string, ImageMetadata> = { customer: g('customer-service-cover'), holdline: g('hold-the-line-cover'), noway: g('no-way-out-2'), rain: r('window-rain') };
+for (const n of ['fridge', 'restroom', 'sunset', 'woods', 'shop', 'lonely', 'porch', 'pond-side', 'city-street', 'river', 'cafe', 'kitchen', 'doorway', 'window-seat', 'hang-around']) pics[n] = r(n);
+const srcs = Object.fromEntries(await Promise.all(Object.entries(pics).map(async ([k, src]) => [k, (await getImage({ src, width: k === 'fridge' || k === 'restroom' ? 960 : 560, format: 'webp', quality: 82 })).src])));
 
-const tags: [prop: string, name: string][] = [['console', 'Games'], ['fridge', '3D art'], ['tapes', 'Tools'], ['ball', 'Shader lab'], ['lighter', 'VFX lab'], ['pad', 'Skill graph'], ['lens', 'Bug hunt'], ['drums', 'Music'], ['mag', 'About me'], ['phone', 'Contact'], ['floppy', 'Résumé']];
-const toys: [string, string][] = [['name', 'Play the letters'], ['frog', 'Sit with Pepe']];
+const tags: [prop: string, name: string][] = [['console', 'Games'], ['fridge', '3D art'], ['tapes', 'Tools'], ['ball', 'Shader lab'], ['lighter', 'VFX lab'], ['pad', 'Skill graph'], ['lens', 'Bug hunt'], ['drums', 'Music'], ['mag', 'About me'], ['phone', 'Contact'], ['floppy', 'Résumé'], ['pocket', 'Arcade'], ['goal', 'Take a penalty']];
+const toys: [string, string][] = [['name', 'Play the letters'], ['frog', 'Sit with Pepe'], ['dice', 'Roll the dice'], ['turntable', 'Change the record'], ['switch', 'Light switch']];
 const stops = [
   { h: ['I make small,', 'strange games.'], p: 'Three are out. Two of them run right here in your browser.', go: 'games', cta: 'Play them' },
   { h: ['I light', 'lonely rooms.'], p: 'Nineteen scenes, built and lit in Blender.', go: 'renders', cta: 'See them all' },
@@ -35,6 +36,7 @@ const stops = [
 
   <div class="hud-tags">
     {tags.map(([id, name]) => <button class="tag off" data-tag={id}><i aria-hidden="true"></i><span>{name}</span></button>)}
+    <div class="tag spare off" id="spare-tag" aria-hidden="true"><span></span></div>
   </div>
   <div class="hud-keys" role="group" aria-label="Things in the room">{toys.map(([id, name]) => <button data-toy={id}>{name}</button>)}</div>
 
@@ -51,7 +53,7 @@ const stops = [
     </section>
   ))}
 
-  <div class="secrets" id="secrets" aria-live="polite"><b data-found>0</b>/<b data-total>25</b> things found</div>
+  <div class="secrets" id="secrets" aria-live="polite"><b data-found>0</b>/<b data-total>47</b> things found</div>
 </div>
 <div class="tip" id="tip" aria-hidden="true"></div>
 

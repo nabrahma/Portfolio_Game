@@ -1,6 +1,7 @@
 // Behaviour for the programs on the desktop. The heavy ones (Three.js labs) load on first open.
 import { gsap } from 'gsap';
 import { audio, type Stem } from '../audio/engine';
+import { initArcade } from './arcade';
 import { registerApp } from '../os/wm';
 import { toast } from '../ui';
 
@@ -199,7 +200,7 @@ function mail() {
 
 export function initApps() {
   tablist($('#win-about .pick'));
-  games(); renders(); skills(); bugs(); music(); mail();
+  games(); initArcade(); renders(); skills(); bugs(); music(); mail();
   $$('[data-compare]').forEach((c) => $('input', c).addEventListener('input', (e) => c.style.setProperty('--x', `${(e.target as HTMLInputElement).value}%`)));
 
   // Labs: fetch Three.js only when someone opens one.

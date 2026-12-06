@@ -1,6 +1,6 @@
 // Shared animation moves. Everything lifts, turns and settles. Nothing bounces.
 import { gsap } from 'gsap';
-import * as THREE from 'three';
+import type * as THREE from 'three';
 import type { Prop } from './kit';
 
 export const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -10,6 +10,9 @@ export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Shadows only redraw while something moves. Anything that moves says so. */
 export const motion = { until: 0 };
 export const stir = (secs = 2) => { motion.until = Math.max(motion.until, performance.now() + secs * 1000); };
+
+/** How an object talks when it has something to say later than the click. The room fills these in. */
+export const voice = { say: (_text: string, _from: THREE.Object3D) => {}, toast: (_title: string, _text: string) => {} };
 
 /** Pick it up, turn it over, put it back. */
 export function lift(p: Prop | THREE.Object3D, h = 0.35, turn = 0) {

@@ -16,6 +16,10 @@ export const apps: App[] = [
     icon: `${sh('M12 8h40l4 8v40H8V16z')}<path d="M12 8h40l4 8v40H8V16z" fill="${C.grey}" ${K}/><rect x="15" y="14" width="34" height="28" fill="${C.red}" ${K}/><path d="M27 20l14 8-14 8z" fill="${C.yellow}" ${K}/><path d="M20 56v-8h24v8M26 48v8M32 48v8M38 48v8" fill="${C.soot}" ${K}/>`,
   },
   {
+    id: 'arcade', name: 'Arcade', title: 'arcade', color: '#cfcbc6', w: 720, h: 620,
+    icon: `${sh('M16 6h32v52H16z')}<rect x="16" y="6" width="32" height="52" rx="4" fill="${C.paper}" ${K}/><rect x="22" y="12" width="20" height="17" fill="${C.ink}"/><path d="M22 42h10M27 37v10" ${K}/><circle cx="38" cy="46" r="3.500" fill="${C.red}" ${K}/><circle cx="43" cy="38" r="3.500" fill="${C.red}" ${K}/>`,
+  },
+  {
     id: 'renders', name: '3D art', title: '3d_art', color: '#cfcbc6', w: 980, h: 720,
     icon: `${sh('M32 6l24 13v26L32 58 8 45V19z')}<path d="M32 6l24 13-24 13L8 19z" fill="${C.yellow}" ${K}/><path d="M8 19l24 13v26L8 45z" fill="${C.orange}" ${K}/><path d="M56 19L32 32v26l24-13z" fill="${C.rust}" ${K}/><circle cx="20" cy="37" r="4" fill="${C.ink}"/><circle cx="44" cy="37" r="4" fill="${C.ink}"/>`,
   },

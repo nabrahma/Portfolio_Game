@@ -194,7 +194,7 @@ export function floppy(): Prop {
 // ------------------------------------------------------------- the frog
 export function frog(): Prop {
   const p = makeProp('frog', 'Sit with Pepe', 5.0, 0, -1.2, -0.2, { top: 3.1 });
-  const skin = toon(C.frog, { mid: 0.84, dark: 0.5 }), hood = toon(C.coal, { mid: 0.8, dark: 0.5 }), white = toon(C.white, { mid: 1, dark: 0.75 }), ink = toon(C.ink), lip = toon(C.lip, { mid: 0.9, dark: 0.6 });
+  const skin = toon(C.frog, { mid: 0.84, dark: 0.5, tone: 0.6 }), hood = toon(C.coal, { mid: 0.8, dark: 0.5 }), white = toon(C.white, { mid: 1, dark: 0.75, tone: 0.1 }), ink = toon(C.ink), lip = toon(C.lip, { mid: 0.9, dark: 0.6, tone: 0.6 });
   // hoodie
   add(p.in, lathe([[0, 0], [0.95, 0], [1.02, 0.22], [0.9, 0.75], [0.62, 1.22], [0.3, 1.36], [0, 1.36]]), hood);
   const collar = add(p.in, new THREE.TorusGeometry(0.44, 0.15, 14, 36), hood, 0, 1.25, 0.02);
@@ -210,18 +210,18 @@ export function frog(): Prop {
     const bump = add(head, ball(0.47, 32), skin, k * 0.42, 0.48, 0.32);
     bump.scale.set(1.08, 0.86, 0.92);
     const e = add(head, ball(0.4, 30), white, k * 0.43, 0.42, 0.48, false);
-    e.scale.set(1.06, 0.82, 0.75);
-    const q = add(head, ball(0.23, 22), ink, k * 0.4, 0.36, 0.68, false);
+    e.scale.set(1.06, 0.74, 0.75);
+    e.rotation.z = k * 0.06;
+    const q = add(head, ball(0.23, 22), ink, k * 0.42, 0.37, 0.68, false);
     q.scale.set(1, 0.95, 0.5);
-    add(head, ball(0.065, 12), white, k * 0.4 - 0.08, 0.43, 0.79, false);
-    add(head, ball(0.04, 10), white, k * 0.4 + 0.06, 0.34, 0.79, false);
-    // heavy lid, sloping outwards: this is what makes him sad
+    add(head, ball(0.06, 12), white, k * 0.42 - 0.07, 0.43, 0.79, false);
+    // a level lid: not sad, not happy, just there
     const lid = add(head, new THREE.SphereGeometry(0.455, 34, 14, 0, 6.2832, 0, 1.3), skin, k * 0.43, 0.43, 0.46, false);
     lid.scale.set(1.08, 0.9, 0.86);
-    lid.rotation.set(0.12, 0, -k * 0.24);
+    lid.rotation.set(0.06, 0, k * 0.07); // tips the outer corner up, because the camera looks down on him
     lids.push(lid);
   }
-  for (const [y, r, d] of [[-0.2, 0.125, 0], [-0.4, 0.115, -0.035]]) add(head, tube([[-0.86, y - 0.1, 0.34 + d], [-0.56, y + 0.01, 0.68 + d], [0, y + 0.05, 0.86 + d], [0.56, y + 0.01, 0.68 + d], [0.86, y - 0.1, 0.34 + d]], r, 50), lip, 0, 0, 0, false);
+  for (const [y, r, d] of [[-0.2, 0.125, 0], [-0.4, 0.115, -0.035]]) add(head, tube([[-0.86, y, 0.34 + d], [-0.56, y, 0.68 + d], [0, y, 0.86 + d], [0.56, y, 0.68 + d], [0.86, y, 0.34 + d]], r, 50), lip, 0, 0, 0, false);
   // headphones
   const band = add(head, new THREE.TorusGeometry(1.06, 0.085, 14, 60, Math.PI), C.red, 0, -0.04, -0.05);
   band.scale.set(1, 0.94, 1.2);
@@ -243,7 +243,7 @@ export function frog(): Prop {
     head.rotation.z = Math.sin(t * 0.55) * 0.03;
     head.rotation.x = -0.2 + dip + Math.sin(t * 0.8) * 0.012;
     const b = t % 5.2, shut = b < 0.36 ? Math.sin((b / 0.36) * Math.PI) : 0;
-    lids.forEach((l) => { l.rotation.x = 0.12 + shut * 1.0; });
+    lids.forEach((l) => { l.rotation.x = 0.06 + shut * 1.08; });
     steam.forEach((s) => { const k = (t * 0.22 + s.userData.o) % 1; s.position.set(Math.sin(k * 4 + s.userData.o * 9) * 0.06, 0.52 + k * 0.6, 0); (s.material as THREE.MeshBasicMaterial).opacity = Math.sin(k * Math.PI) * 0.4; });
   };
   p.beat = (n) => { if (n % 2 === 0) gsap.to({ v: 0 }, { v: 1, duration: 0.9, ease: 'sine.inOut', onUpdate() { dip = Math.sin((this.targets()[0] as { v: number }).v * Math.PI) * 0.045; } }); };

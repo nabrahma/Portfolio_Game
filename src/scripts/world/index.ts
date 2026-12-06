@@ -1,14 +1,16 @@
 // The room: builds the scene, flies the camera, keeps the live desktop glued to the TV glass.
 import { gsap } from 'gsap';
 import * as THREE from 'three';
-import { frogSip, frogUrl } from '@/art/frog';
+import { frogKeeper, frogSip, frogUrl } from '@/art/frog';
 import { audio } from '../audio/engine';
 import { createInk } from './ink';
 import { LIGHT, type Prop } from './kit';
-import { calm, motion, rise, stir } from './moves';
+import { calm, motion, rise, stir, voice } from './moves';
 import { loadFonts } from './print';
 import * as stage from './props/stage';
 import * as things from './props/things';
+import * as toys from './props/toys';
+import * as wall from './props/wall';
 
 /** Past this much scroll, the desktop fills the window and takes input. */
 export const DOCK = 0.965;
@@ -19,13 +21,14 @@ type V3 = [number, number, number];
 interface Key { p: number; pos: V3; look: V3 }
 const route = (tall: boolean): Key[] => tall
   ? [{ p: 0, pos: [0, 16.5, 26.5], look: [0, 3.0, 1.0] }, { p: 0.23, pos: [1.6, 9, 15.5], look: [1.1, 0.8, 3.4] }, { p: 0.455, pos: [1.8, 10.4, 11], look: [2.2, 9.9, -6] }, { p: 0.675, pos: [-1.2, 9.5, 18], look: [-1.6, 0.6, 5.6] }, { p: 0.85, pos: [0, 4.2, 13.5], look: [0, 3.48, -1.8] }]
-  : [{ p: 0, pos: [0, 10.8, 20.6], look: [0, 1.95, 0.4] }, { p: 0.23, pos: [0.4, 5.9, 11.6], look: [0.6, 0.75, 2.2] }, { p: 0.455, pos: [7.6, 3.9, 3.4], look: [8.3, 3.15, -6.15] }, { p: 0.675, pos: [-3.2, 5.4, 11.2], look: [-3.9, 1.1, 0.4] }, { p: 0.85, pos: [0, 4.0, 8.4], look: [0, 3.48, -1.8] }];
+  : [{ p: 0, pos: [0, 12.2, 23.3], look: [0, 1.92, 0.4] }, { p: 0.23, pos: [0.4, 5.9, 11.6], look: [0.6, 0.75, 2.2] }, { p: 0.455, pos: [8.0, 5.7, 4.9], look: [8.9, 3.5, -6.15] }, { p: 0.675, pos: [-3.2, 5.4, 11.2], look: [-3.9, 1.1, 0.4] }, { p: 0.85, pos: [0, 4.0, 8.4], look: [0, 3.48, -1.8] }];
 
-// Where things stand when the window is tall and narrow: x, z, turn, height.
+// Where things stand when the window is tall and narrow: x, z, turn, height. Anything not listed is put away.
 const TALL: Record<string, [number, number, number, number?]> = {
   name: [0, -2.6, 0, 7.05], surname: [0, -2.6, 0, 5.98], restroom: [-2.25, -6.15, 0, 8.5], fridge: [2.25, -6.15, 0, 8.5],
-  tapes: [-3.75, 1.0, 0.1], frog: [3.75, 1.1, -0.2], console: [0.5, 3.0, 0], pad: [0.5, 5.4, 0], ball: [-4.1, 3.9, 0], 'customer-service': [4.0, 4.5, -0.06], 'hold-the-line': [4.0, 6.9, -0.06],
-  floppy: [-3.7, 5.7, 0.1], drums: [-2.3, 9.1, 0.08], phone: [1.9, 8.5, -0.1], mag: [3.6, 10.8, -0.08], lighter: [0.5, 7.5, 0], lens: [0.8, 11.4, 0.4],
+  tv: [0, -1.9, 0], scarf: [0, -6.15, 0, 7.2],
+  tapes: [-3.75, 1.0, 0.1], frog: [3.75, 1.1, -0.2], console: [0.5, 3.0, 0], pad: [0.5, 5.4, 0], ball: [-4.1, 3.9, 0], 'customer-service': [4.0, 3.9, -0.06], 'hold-the-line': [4.0, 6.2, -0.06], pocket: [3.9, 8.75, -0.1], dice: [-1.1, 6.95, 0.2],
+  floppy: [-3.7, 5.4, 0.1], drums: [-2.4, 9.4, 0.08], phone: [1.5, 8.7, -0.1], mag: [3.5, 11.9, -0.08], lighter: [1.8, 7.0, 0], lens: [0.9, 11.6, 0.4],
 };
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -42,7 +45,7 @@ function quadMatrix(w: number, h: number, q: THREE.Vector2[]) {
 
 const loadImg = (src: string) => new Promise<HTMLImageElement | null>((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 
-export interface WorldEvents { poke(p: Prop, hit: THREE.Object3D | null, x: number, y: number): void; dock(inside: boolean): void; progress(k: number): void }
+export interface WorldEvents { poke(p: Prop, hit: THREE.Object3D | null, x: number, y: number, at?: THREE.Vector3): void; say(text: string, x: number, y: number): void; dock(inside: boolean): void; progress(k: number): void }
 
 export async function createWorld(canvas: HTMLCanvasElement, srcs: Record<string, string>, on: WorldEvents) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
@@ -53,7 +56,7 @@ export async function createWorld(canvas: HTMLCanvasElement, srcs: Record<string
   renderer.shadowMap.autoUpdate = false;
 
   let done = 0;
-  const all: Record<string, string> = { ...srcs, frog: frogUrl(frogSip, '0 20 242 260') }, names = Object.keys(all), step = () => on.progress(++done / (names.length + 1));
+  const all: Record<string, string> = { ...srcs, frog: frogUrl(frogSip, '0 20 242 260'), keeper: frogUrl(frogKeeper, '-78 20 398 300', 796, 600) }, names = Object.keys(all), step = () => on.progress(++done / (names.length + 1));
   const [, ...loaded] = await Promise.all([loadFonts().then(step), ...names.map((n) => loadImg(all[n]).then((i) => (step(), i)))]);
   const img: Record<string, HTMLImageElement | null> = Object.fromEntries(names.map((n, i) => [n, loaded[i] as HTMLImageElement | null]));
 
@@ -71,13 +74,15 @@ export async function createWorld(canvas: HTMLCanvasElement, srcs: Record<string
   stage.room(scene);
   const tv = stage.tv();
   const props: Prop[] = [
-    tv.prop, ...stage.nameLetters(), ...stage.frames(img), things.console16(), things.gamepad(),
+    tv.prop, ...stage.nameLetters(), ...wall.posters(img), wall.jersey(), wall.scarf(), wall.pennant(), wall.lightSwitch(), ...wall.photoLine(scene, img), things.console16(), things.gamepad(),
     things.gameBox('customer-service', 'Customer Service', img.customer, 4.6, 1.85, -0.07), things.gameBox('hold-the-line', 'Hold The Line', img.holdline, 6.45, 1.7, 0.05),
     things.sampler(), things.tapes(), things.shaderBall(), things.lighter(), things.magnifier(), things.magazine(img.frog), things.phone(), things.floppy(), things.frog(),
+    toys.goal(img.keeper), toys.cup(), toys.cube(), toys.dice(), toys.turntable(), toys.matchbox(img.frog), toys.handheld(img.frog), toys.cradle(), toys.paperPlane(),
+    toys.polaroids([['Porch', img.porch], ['Pond side', img['pond-side']], ['City street', img['city-street']], ['River', img.river]]), toys.sheet('cafe', 'Alone café', img.cafe, 5.4, 7.1, 0.16), toys.sheet('kitchen', 'Kitchen', img.kitchen, 8.5, 7.2, -0.14, 2.5, 1.75),
   ];
   const find = (id: string) => props.find((p) => p.id === id)!;
-  find('lighter').root.position.set(8.3, 0, 1.5);
-  find('mag').root.position.set(7.0, 0, 4.75);
+  const put: Record<string, [number, number]> = { lighter: [7.45, 0.35], mag: [9.5, 4.4], lens: [-10.2, 1.5], phone: [4.75, 4.55], frog: [5.2, -1.3] };
+  for (const [id, [x, z]] of Object.entries(put)) find(id).root.position.set(x, 0, z);
   props.forEach((p) => { scene.add(p.root); p.root.userData.home = [p.root.position.x, p.root.position.z, p.root.rotation.y, p.root.position.y]; });
 
   // ----------------------------------------------------------- layout
@@ -96,14 +101,15 @@ export async function createWorld(canvas: HTMLCanvasElement, srcs: Record<string
     cam.fov = tall ? 42 : 32;
     cam.aspect = a;
     cam.updateProjectionMatrix();
-    for (const p of props) { const [x, z, ry, y = 0] = (tall && TALL[p.id]) || p.root.userData.home; p.root.position.set(x, y, z); p.root.rotation.y = ry; }
+    for (const p of props) { const [x, z, ry, y = 0] = (tall && TALL[p.id]) || p.root.userData.home; p.root.position.set(x, y, z); p.root.rotation.y = ry; p.root.visible = !tall || p.id in TALL; }
+    scene.getObjectByName('string')!.visible = !tall;
     scene.updateMatrixWorld(true);
     tv.screen.getWorldPosition(centre);
     const { sw, sh } = stage.TV, tan = Math.tan((cam.fov * Math.PI) / 360);
     dockPos.set(centre.x, centre.y, centre.z + Math.min(sh / 2 / tan, sw / 2 / (tan * a)) * 0.992);
     [[-1, 1], [1, 1], [1, -1], [-1, -1]].forEach(([x, y], i) => corners[i].set(centre.x + (x * sw) / 2, centre.y + (y * sh) / 2, centre.z));
     // Narrower than 16:9? Step back so the sides still fit.
-    const back = tall ? Math.max(1, 0.5 / a) : clamp(1.66 / a, 1, 1.7);
+    const back = tall ? Math.max(1, 0.5 / a) : clamp(1.74 / a, 1, 1.75);
     keys = [...route(tall).map((k) => ({ ...k, pos: k.pos.map((v, i) => k.look[i] + (v - k.look[i]) * (k.p > 0.8 ? 1 : 1 + (back - 1) * (k.p < 0.1 ? 1 : 0.6))) as V3 })), { p: DOCK, pos: dockPos.toArray() as V3, look: centre.toArray() as V3 }];
     posCurve = new THREE.CatmullRomCurve3(keys.map((k) => new THREE.Vector3(...k.pos)), false, 'centripetal');
     lookCurve = new THREE.CatmullRomCurve3(keys.map((k) => new THREE.Vector3(...k.look)), false, 'centripetal');
@@ -164,20 +170,26 @@ export async function createWorld(canvas: HTMLCanvasElement, srcs: Record<string
   const tags = [...document.querySelectorAll<HTMLElement>('[data-tag]')].map((el) => ({ el, prop: find(el.dataset.tag!), off: true }));
   const tagged = new Map(tags.map((t) => [t.prop, t.el]));
   function placeTags() {
+    if (over && !tagged.has(over)) { over.root.localToWorld(tmp.copy(over.at)).project(cam); spare.style.transform = `translate3d(${(((tmp.x + 1) / 2) * vw).toFixed(1)}px, ${Math.max(64, ((1 - tmp.y) / 2) * vh).toFixed(1)}px, 0)`; }
     for (const t of tags) {
       t.prop.root.localToWorld(tmp.copy(t.prop.at)).project(cam);
-      const x = ((tmp.x + 1) / 2) * vw, y = ((1 - tmp.y) / 2) * vh, off = !(tmp.z < 1 && x > 8 && x < vw - 8 && y > 60 && y < vh - 8 && p < 0.78 && intro < 0.05 && !trip);
+      const x = ((tmp.x + 1) / 2) * vw, y = ((1 - tmp.y) / 2) * vh, off = !(t.prop.root.visible && tmp.z < 1 && x > 8 && x < vw - 8 && y > 60 && y < vh - 8 && p < 0.78 && intro < 0.05 && !trip);
       if (!off) t.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       if (off !== t.off) { t.off = off; t.el.classList.toggle('off', off); }
     }
   }
+
+  // One spare tag, for whatever is under the pointer and doesn't have its own.
+  const spare = document.getElementById('spare-tag')!;
+  voice.say = (text, from) => { const top = props.find((q) => q.root === from)?.at.y ?? 1; from.localToWorld(tmp.set(0, top, 0)).project(cam); if (!inside) on.say(text, ((tmp.x + 1) / 2) * vw, ((1 - tmp.y) / 2) * vh); };
+  document.addEventListener('lights', (e) => void gsap.to(ink.uniforms.lit, { value: (e as CustomEvent<boolean>).detail ? 1 : 0.17, duration: 0.35, ease: 'power2.out', overwrite: true }));
 
   // ----------------------------------------------------------- pointer
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), roots = props.map((q) => q.root);
   let over: Prop | null = null, moved: PointerEvent | null = null;
   const hitAt = (x: number, y: number) => {
     ray.setFromCamera(ndc.set((x / vw) * 2 - 1, 1 - (y / vh) * 2), cam);
-    for (const h of ray.intersectObjects(roots, true)) { let o: THREE.Object3D | null = h.object; while (o && !o.userData.prop) o = o.parent; if (o) return { prop: o.userData.prop as Prop, obj: h.object }; }
+    for (const h of ray.intersectObjects(roots, true)) { let o: THREE.Object3D | null = h.object; while (o && !o.userData.prop) o = o.parent; if (o?.visible) return { prop: o.userData.prop as Prop, obj: h.object, at: h.point }; }
     return null;
   };
   function setOver(q: Prop | null) {
@@ -186,11 +198,15 @@ export async function createWorld(canvas: HTMLCanvasElement, srcs: Record<string
     over = q;
     if (q) { tagged.get(q)?.classList.add('on'); if (q !== tv.prop) rise(q, true); }
     canvas.classList.toggle('hot', !!q);
+    const name = !!q && !tagged.has(q) && q !== tv.prop;
+    if (name) spare.querySelector('span')!.textContent = q.name;
+    spare.classList.toggle('on', name);
+    spare.classList.toggle('off', !name);
   }
   canvas.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') moved = e; });
   canvas.addEventListener('pointerleave', () => { moved = null; setOver(null); });
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && !calm) mouse.set(e.clientX / vw - 0.5, e.clientY / vh - 0.5); });
-  canvas.addEventListener('click', (e) => { const h = hitAt(e.clientX, e.clientY); if (h) on.poke(h.prop, h.obj, e.clientX, e.clientY); });
+  canvas.addEventListener('click', (e) => { const h = hitAt(e.clientX, e.clientY); if (h) { setOver(null); on.poke(h.prop, h.obj, e.clientX, e.clientY, h.at); } });
   audio.onBeat((n) => { if (!inside && !calm) props.forEach((q) => q.beat?.(n)); });
 
   // ----------------------------------------------------------- loop
