@@ -1,0 +1,31 @@
+---
+import Window from '@/components/os/Window.astro';
+import { site } from '@/content/site';
+const links = [
+  ['itch.io', 'Play the games', site.links.itch, 'var(--red)'],
+  ['ArtStation', 'See the renders', site.links.artstation, 'var(--orange)'],
+  ['GitHub', 'Read the code', site.links.github, 'var(--peri)'],
+  ['LinkedIn', 'Say hello', site.links.linkedin, 'var(--teal)'],
+];
+---
+
+<Window id="mail">
+  <h3>Need a player two?</h3>
+  <p>{site.status} Tell me what you're making.</p>
+  <form id="mail-form" data-to={site.email}>
+    <label>What's it about?<input name="subject" required maxlength="120" placeholder="A technical art internship" /></label>
+    <label>Message<textarea name="body" rows="5" required placeholder="Hi Nabaskar, we're building…"></textarea></label>
+    <div class="btns"><button class="btn hot" type="submit">Write the email</button><button class="btn" type="button" id="copy-mail" data-mail={site.email}>Copy my address</button></div>
+  </form>
+  <ul class="links">{links.map(([n, l, h, c]) => <li><a class="btn" style={`--k:${c}`} href={h} target="_blank" rel="noopener"><b>{n}</b><span>{l}</span></a></li>)}</ul>
+</Window>
+
+<style>
+  form { display: grid; gap: 14px; margin: 18px 0 26px; }
+  label { display: grid; gap: 5px; font-weight: 700; }
+  input, textarea { font: 400 16px/1.45 var(--body); padding: 10px 13px; border: 2px solid var(--ink); background: #fffdf0; color: var(--ink); resize: vertical; }
+  ::placeholder { color: #6d6963; }
+  .links { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+  .links .btn { flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; background: var(--k); }
+  .links span { font-weight: 500; font-size: 14px; }
+</style>

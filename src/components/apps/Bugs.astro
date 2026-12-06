@@ -1,0 +1,67 @@
+---
+import Window from '@/components/os/Window.astro';
+import { bugs } from '@/content/bugs';
+const b = (id: string) => { const x = bugs.find((k) => k.id === id)!; return { class: 'bug', 'data-bug': id, role: 'button', tabindex: 0, 'aria-label': `Suspicious: ${x.title}` } as Record<string, string | number>; };
+---
+
+<Window id="bugs" pad={false}>
+  <div class="hunt">
+    <div class="play">
+      <svg viewBox="0 0 640 400" id="bug-scene" preserveAspectRatio="xMidYMid meet">
+        <rect width="640" height="400" fill="#4f8ac4" /><rect y="230" width="640" height="114" fill="#b5cfdd" />
+        <path d="M0 344L90 210 170 300 250 190 380 344z" fill="#6f79dc" /><path d="M300 344L420 220 500 300 570 240 640 320v24z" fill="#4a52b4" />
+        {Array.from({ length: 16 }, (_, i) => i * 40).map((x) => <g><rect x={x} y="344" width="40" height="56" fill="#a5622f" /><rect x={x} y="344" width="40" height="14" fill="#1d8b32" /><path d={`M${x} 358l10 8 10-8 10 8 10-8`} fill="#1d8b32" /></g>)}
+        <g stroke="#151312" stroke-width="3" stroke-linejoin="round">
+          <g><rect x="200" y="296" width="48" height="48" fill="#c98a4b" /><path d="M200 296l48 48M248 296l-48 48" /></g>
+          <g {...b('texture')}><rect x="262" y="296" width="48" height="48" fill="#ff00e6" /><g stroke="none" fill="#000"><rect x="264" y="298" width="22" height="22" /><rect x="286" y="320" width="22" height="22" /></g><rect x="262" y="296" width="48" height="48" fill="none" /></g>
+          <g {...b('tpose')}><rect x="92" y="278" width="76" height="14" fill="#f3923b" /><rect x="116" y="276" width="28" height="40" fill="#f0438f" /><rect x="116" y="316" width="11" height="28" fill="#12397a" /><rect x="133" y="316" width="11" height="28" fill="#12397a" /><rect x="113" y="244" width="34" height="32" fill="#f3923b" /><path d="M123 256v6M137 256v6" /></g>
+          <rect x="420" y="264" width="44" height="80" fill="#73706d" /><path d="M420 290h44M420 317h44M442 264v26M432 290v27M452 317v27" />
+          <g {...b('wall')}><g class="jit"><path d="M392 344c-4-46 44-46 40 0z" fill="#6ccb3f" /><circle cx="404" cy="324" r="4" fill="#151312" /><circle cx="420" cy="324" r="4" fill="#151312" /></g></g>
+          <g {...b('float')}><rect x="546" y="244" width="18" height="60" fill="#7a3f2a" /><circle cx="555" cy="212" r="44" fill="#1d8b32" /><path d="M555 168a44 44 0 0 1 20 83 60 60 0 0 0-20-83z" fill="#0f6427" stroke="none" /></g>
+          <ellipse cx="555" cy="346" rx="26" ry="5" fill="#151312" opacity=".4" stroke="none" />
+          <g fill="#f6b631"><circle cx="330" cy="230" r="11" /><circle cx="362" cy="216" r="11" /><circle cx="394" cy="230" r="11" /></g>
+        </g>
+        <g font-family="Dela Gothic One" font-size="20" fill="#fff" stroke="#151312" stroke-width="5" paint-order="stroke">
+          <g {...b('score')}><rect x="10" y="10" width="230" height="30" fill="transparent" stroke="none" /><text x="16" y="33">SCORE -2147483648</text></g>
+          <text x="552" y="33">TIME 42</text>
+          <g {...b('typo')}><text x="320" y="126" text-anchor="middle" font-size="34" fill="#f6b631" stroke-width="7">PRES START</text></g>
+        </g>
+        <g {...b('cloud')}><g class="cl"><path d="M520 46c-22 0-26-26-6-28 2-20 34-24 44-6 14-8 34 0 32 16 20-2 24 18 6 18z" fill="#e9e5d5" stroke="#151312" stroke-width="3" /></g></g>
+        <g id="bug-marks"></g>
+      </svg>
+      <p class="prompt"><b id="bug-count">0 of {bugs.length} found.</b> This build is broken in {bugs.length} places. Click anything that looks wrong.</p>
+    </div>
+    <div class="log" aria-live="polite">
+      <h3>Bug log</h3>
+      <p id="bug-empty">Nothing filed yet. A good report lets someone who wasn't there break the game the same way.</p>
+      {bugs.map((x, i) => (
+        <article class="report" data-report={x.id} hidden>
+          <header><b>NB-{101 + i}</b><i data-s={x.sev.slice(0, 2)}>{x.sev}</i></header>
+          <h4>{x.title}</h4>
+          <dl><dt>Steps</dt><dd><ol>{x.steps.map((s) => <li>{s}</li>)}</ol></dd><dt>Expected</dt><dd>{x.expected}</dd><dt>Actual</dt><dd>{x.actual}</dd><dt>Likely cause</dt><dd>{x.fix}</dd></dl>
+        </article>
+      ))}
+    </div>
+  </div>
+</Window>
+
+<style>
+  .hunt { display: grid; grid-template-columns: 1.35fr 1fr; height: 100%; }
+  .play { background: var(--ink); color: var(--paper); display: flex; flex-direction: column; justify-content: center; }
+  .play svg { width: 100%; }
+  .prompt { padding: 14px 20px 18px; margin: 0 !important; } .prompt b { color: var(--yellow); }
+  .bug { cursor: var(--hover); outline: none; } .bug:focus-visible { filter: drop-shadow(0 0 5px #fff); }
+  .jit { animation: jit .16s steps(2) infinite; } @keyframes jit { to { transform: translateX(5px); } }
+  .cl { animation: cl 7s ease-in-out infinite alternate; } @keyframes cl { to { transform: translateX(22px); } }
+  .log { border-left: 3px solid var(--ink); padding: 22px; overflow: auto; overscroll-behavior: contain; display: flex; flex-direction: column; }
+  .report { border: 2px solid var(--ink); background: #fffdf0; margin-bottom: 14px; flex: none; }
+  .report[hidden] { display: none; }
+  .report header { display: flex; justify-content: space-between; align-items: center; background: var(--ink); color: var(--paper); padding: 6px 12px; font-size: 14px; }
+  .report i { font-style: normal; font-weight: 700; padding: 1px 8px 2px; background: var(--bone); color: var(--ink); }
+  .report i[data-s='S2'] { background: var(--orange); } .report i[data-s='S3'] { background: var(--yellow); }
+  .report h4 { padding: 12px 14px 4px; }
+  .report dl { margin: 0; padding: 4px 14px 14px; display: grid; grid-template-columns: 84px 1fr; gap: 6px 12px; font-size: 14px; line-height: 1.45; }
+  .report dt { font-weight: 700; } .report dd { margin: 0; } .report ol { margin: 0; padding-left: 18px; }
+  @container (max-width: 640px) { .hunt { grid-template-columns: 1fr; height: auto; } .log { border-left: 0; overflow: visible; } }
+  @media (prefers-reduced-motion: reduce) { .jit, .cl { animation: none; } }
+</style>

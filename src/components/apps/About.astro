@@ -1,0 +1,55 @@
+---
+import Window from '@/components/os/Window.astro';
+import { site } from '@/content/site';
+import { buddyArt } from '@/art/shelf';
+
+const roles = [
+  { id: 'art', name: 'Technical artist', line: 'I make the scene, then I write the tool that makes the next one faster. Four of my Blender add-ons are public, and so is the Unity shader work in PS2CC.', go: [['tools', 'See the tools'], ['shaders', 'Play with shaders'], ['renders', 'Look at 3D art']] },
+  { id: 'code', name: 'Gameplay programmer', line: 'Small games, finished and released. I like one strange mechanic, code that survives the jam, and systems I can explain on a whiteboard.', go: [['games', 'Play the games'], ['skills', 'See the skill graph'], ['tools', 'Read the code']] },
+  { id: 'qa', name: 'QA tester', line: 'I break things on purpose and write down exactly how. This site has its own test suite, and I hid a few bugs for you to practise on.', go: [['bugs', 'Hunt the bugs'], ['skills', 'See the skill graph'], ['games', 'Play the games']] },
+];
+---
+
+<Window id="about">
+  <div class="card">
+    <div class="face" aria-hidden="true"><svg viewBox="1620 690 240 190" set:html={buddyArt} /></div>
+    <div>
+      <h3>{site.name}</h3>
+      <p class="lead">I make small, strange games, the 3D scenes they could happen in, and the tools that get both done faster.</p>
+      <dl>
+        <div><dt>Studies</dt><dd>{site.education}</dd></div>
+        <div><dt>Looking for</dt><dd>{site.status}</dd></div>
+        <div><dt>Also does</dt><dd><a href={site.links.ux} target="_blank" rel="noopener">UX design</a>, which is why the menus make sense</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <h3 class="pickhead" id="pick">Choose your fighter</h3>
+  <div class="pick" role="tablist" aria-labelledby="pick">
+    {roles.map((r, i) => <button role="tab" id={`role-${r.id}`} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`rp-${r.id}`} data-role={r.id}>{r.name}</button>)}
+  </div>
+  {roles.map((r, i) => (
+    <div class="rolep" id={`rp-${r.id}`} role="tabpanel" aria-labelledby={`role-${r.id}`} hidden={i !== 0}>
+      <p>{r.line}</p>
+      <div class="btns">{r.go.map(([id, label], k) => <button class:list={['btn', k === 0 && 'hot']} data-open={id}>{label}</button>)}</div>
+    </div>
+  ))}
+</Window>
+
+<style>
+  .card { display: grid; grid-template-columns: 190px 1fr; gap: 26px; align-items: start; }
+  .face { background: #3c4668; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); overflow: hidden; }
+  .face svg { width: 100%; }
+  .lead { font-size: 19px; line-height: 1.4; }
+  dl { margin: 0; display: grid; gap: 6px; font-size: 15px; line-height: 1.4; }
+  dl div { display: grid; grid-template-columns: 96px 1fr; gap: 10px; }
+  dt { font-weight: 700; } dd { margin: 0; }
+  .pickhead { margin-top: 30px !important; }
+  .pick { display: flex; flex-wrap: wrap; gap: 0; }
+  .pick button { flex: 1 1 150px; padding: 13px 10px 14px; border: 3px solid var(--ink); margin-right: -3px; background: var(--cream); font: 700 16px/1.1 var(--body); }
+  .pick button:last-child { margin-right: 0; }
+  .pick button[aria-selected='true'] { background: var(--pink); }
+  .rolep { border: 3px solid var(--ink); margin-top: -3px; padding: 20px 22px 24px; background: #fffdf0; }
+  .rolep[hidden] { display: none; }
+  @container (max-width: 560px) { .pick { flex-direction: column; } .pick button { flex: none; margin: 0 0 -3px; text-align: left; padding-left: 18px; } .card { grid-template-columns: 1fr; } .face { max-width: 170px; } }
+</style>

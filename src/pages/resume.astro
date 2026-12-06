@@ -1,0 +1,74 @@
+---
+import Base from '@/layouts/Base.astro';
+import { site } from '@/content/site';
+import { games as allGames } from '@/content/games';
+import { tools } from '@/content/tools';
+import { skills as allSkills, tracks, type Track } from '@/content/skills';
+import { resume } from '@/content/resume';
+
+const only = import.meta.env.PUBLIC_ONLY_DONE === 'true';
+const games = only ? allGames.filter((g) => g.done) : allGames;
+const skills = only ? allSkills.filter((s) => s.done) : allSkills;
+const home = Astro.site && !Astro.site.hostname.includes('localhost') ? [['Portfolio', Astro.site.href]] : [];
+const links = [...home, ['itch.io', site.links.itch], ['GitHub', site.links.github], ['ArtStation', site.links.artstation], ['LinkedIn', site.links.linkedin]];
+const short = (u: string) => u.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '');
+---
+
+<Base title={`Résumé · ${site.name}`} description={resume.summary}>
+  <nav class="top"><a href="/">Back to the room</a><button id="print" type="button">Print or save as PDF</button></nav>
+  <main>
+    <header>
+      <h1>{site.name}</h1>
+      <p class="head">{resume.headline}</p>
+      <p>{resume.location} <a href={`mailto:${site.email}`}>{site.email}</a></p>
+      <p class="links">{links.map(([n, u]) => <span><b>{n}</b> <a href={u}>{short(u)}</a></span>)}</p>
+    </header>
+    <p class="sum">{resume.summary} {site.status}</p>
+
+    <h2>Games</h2>
+    {games.map((g) => (
+      <section><h3>{g.title} <i>{g.genre}. {g.made}.</i></h3>
+        <p>{g.points.map((p) => p.v).join(' ')}</p>
+        <p class="sub">{g.tools.join(', ')}{g.link && <> / <a href={g.link}>{short(g.link)}</a></>}</p></section>
+    ))}
+
+    <h2>Tools</h2>
+    {tools.map((t) => (
+      <section><h3>{t.name} <i>{t.line}</i></h3><p>{t.what} {t.points[0]}</p><p class="sub">{t.stack.join(', ')} / <a href={t.link}>{short(t.link)}</a></p></section>
+    ))}
+
+    <h2>Skills</h2>
+    <dl>{(Object.keys(tracks) as Track[]).map((t) => <div><dt>{tracks[t].label}</dt><dd>{skills.filter((s) => s.track === t).map((s) => s.name).join(', ')}</dd></div>)}</dl>
+
+    <h2>Experience</h2>
+    {resume.experience.map((e) => <section><h3>{e.title}, {e.org} <i>{e.when}</i></h3><p>{e.text}</p></section>)}
+
+    <h2>Education</h2>
+    <p>{site.education}</p>
+    <ul>{resume.awards.map((a) => <li>{a}</li>)}</ul>
+  </main>
+</Base>
+
+<style>
+  :global(body) { background: var(--paper); }
+  .top { display: flex; justify-content: space-between; gap: 16px; align-items: center; padding: 14px 24px; background: var(--ink); }
+  .top a, .top button { color: var(--paper); font: 600 15px/1 var(--body); background: none; border: 0; padding: 10px 0; text-decoration: underline; text-underline-offset: 4px; }
+  main { max-width: 780px; margin: 0 auto; padding: 48px 24px 90px; font-size: 16px; line-height: 1.5; }
+  h1 { font: 400 clamp(34px, 7vw, 56px)/1 var(--display); color: var(--pink-deep); margin: 0 0 12px; }
+  .head { font-size: 20px; font-weight: 600; }
+  header p { margin: 0 0 6px; }
+  .links { display: flex; flex-wrap: wrap; gap: 2px 20px; }
+  .sum { font-size: 18px; margin: 22px 0 0; max-width: 60ch; }
+  h2 { font: 400 22px/1 var(--display); margin: 38px 0 14px; padding-bottom: 9px; border-bottom: 3px solid var(--ink); }
+  h3 { font: 700 17px/1.35 var(--body); margin: 0; } h3 i { font-weight: 400; font-style: normal; }
+  section { margin-bottom: 16px; break-inside: avoid; } section p { margin: 3px 0 0; max-width: 72ch; }
+  .sub { font-size: 14.5px; color: #4b4743; }
+  a { color: var(--pink-deep); overflow-wrap: anywhere; }
+  dl { margin: 0; display: grid; gap: 8px; } dl div { display: grid; grid-template-columns: 130px 1fr; gap: 14px; } dt { font-weight: 700; } dd { margin: 0; }
+  ul { padding-left: 20px; }
+  @media (max-width: 560px) { dl div { grid-template-columns: 1fr; gap: 0; } }
+  @media print { .top { display: none; } :global(html), :global(body) { background: #fff; } main { padding: 0; max-width: none; font-size: 10.5pt; } h1, a { color: #000; } h1 { font-size: 26pt; } h2 { margin: 16px 0 8px; font-size: 13pt; } section { margin-bottom: 8px; } .sum { font-size: 11pt; margin-top: 10px; } }
+</style>
+<script>
+  document.getElementById('print')!.addEventListener('click', () => window.print());
+</script>

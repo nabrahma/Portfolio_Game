@@ -1,0 +1,25 @@
+---
+import Base from '@/layouts/Base.astro';
+import Room from '@/components/room/Room.astro';
+import Poster from '@/components/room/Poster.astro';
+import Desktop from '@/components/os/Desktop.astro';
+---
+
+<Base>
+  <a class="skip" href="/resume">Skip to the plain résumé</a>
+  <noscript><p style="position:fixed;z-index:99;inset:auto 0 0;background:#f6b631;margin:0;padding:16px">This room needs JavaScript. <a href="/resume">The résumé</a> works without it.</p></noscript>
+  <main>
+    <div class="track" id="track" aria-hidden="true"></div>
+    <Room />
+    <Poster />
+    <Desktop />
+  </main>
+  <div class="grain" id="grain" aria-hidden="true"></div>
+</Base>
+
+<style>
+  .track { height: 420vh; }
+</style>
+<script>
+  import '@/scripts/main';
+</script>

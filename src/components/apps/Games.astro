@@ -1,0 +1,88 @@
+---
+import { Image } from 'astro:assets';
+import Window from '@/components/os/Window.astro';
+import { games as all } from '@/content/games';
+import { site } from '@/content/site';
+
+const games = import.meta.env.PUBLIC_ONLY_DONE === 'true' ? all.filter((g) => g.done) : all;
+---
+
+<Window id="games" pad={false}>
+  <div class="lib">
+    <div class="carts" role="tablist" aria-label="Games">
+      {games.map((g, i) => (
+        <button class="cart" role="tab" id={`gt-${g.slug}`} aria-controls={`gp-${g.slug}`} aria-selected={i === 0 ? 'true' : 'false'} style={`--g:${g.color}`}>
+          <span class="cart-art">{g.cover ? <Image src={g.cover} alt="" width={200} height={120} fit="cover" /> : <Fragment><svg viewBox="0 0 200 120" aria-hidden="true"><rect width="200" height="120" fill="#43093f" /><g transform="translate(64 62) rotate(-14)"><rect x="-32" y="-32" width="64" height="64" rx="9" fill="#e9e5d5" stroke="#151312" stroke-width="4" /><g fill="#151312"><circle cx="-15" cy="-15" r="6" /><circle cx="15" cy="15" r="6" /><circle r="6" /></g></g><g transform="translate(138 58) rotate(12)"><rect x="-32" y="-32" width="64" height="64" rx="9" fill="#f0438f" stroke="#151312" stroke-width="4" /><g fill="#151312"><circle cx="-15" cy="-15" r="6" /><circle cx="15" cy="15" r="6" /><circle cx="15" cy="-15" r="6" /><circle cx="-15" cy="15" r="6" /><circle r="6" /></g></g></svg></Fragment>}</span>
+          <span class="cart-name">{g.title}</span>
+        </button>
+      ))}
+      <a class="cart-more" href={site.links.itch} target="_blank" rel="noopener">All on itch.io</a>
+    </div>
+
+    <div class="panels">
+      {games.map((g, i) => (
+        <article class="game" id={`gp-${g.slug}`} role="tabpanel" aria-labelledby={`gt-${g.slug}`} hidden={i !== 0} style={`--g:${g.color}`}>
+          {g.shots.length > 0 && (
+            <div class="player" data-player>
+              <div class="stagebox"><Image src={g.shots[0]} alt={`Screenshot of ${g.title}`} widths={[640, 1100]} sizes="(max-width: 760px) 100vw, 720px" class="big" data-big /></div>
+              <div class="thumbs">{g.shots.map((s, k) => <button data-shot aria-label={`Screenshot ${k + 1}`} class:list={[k === 0 && 'on']}><Image src={s} alt="" width={150} height={84} fit="cover" data-full={s.src} /></button>)}</div>
+            </div>
+          )}
+          <div class="info">
+            <h3>{g.title}</h3>
+            <p class="meta">{g.genre} / {g.made}</p>
+            <p class="pitch">{g.pitch}</p>
+            <div class="btns">
+              {g.embed && <button class="btn hot" data-play={`https://itch.io/embed-upload/${g.embed}?color=151312`}>Play it here</button>}
+              {g.video && <button class="btn hot" data-play={`https://www.youtube-nocookie.com/embed/${g.video}?autoplay=1`}>Watch the trailer</button>}
+              {g.link && <a class="btn" href={g.link} target="_blank" rel="noopener">{g.embed ? 'Open on itch.io' : 'Download on itch.io'}</a>}
+              {!g.link && <><button class="btn hot" data-open="shaders">Open the shader lab</button><button class="btn" data-open="vfx">Open the VFX lab</button></>}
+            </div>
+            <dl>{g.points.map((p) => <div><dt>{p.k}</dt><dd>{p.v}</dd></div>)}</dl>
+            {g.controls && <p class="ctrl"><b>Controls</b> {g.controls}</p>}
+            <ul class="chips">{g.tools.map((t) => <li>{t}</li>)}</ul>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</Window>
+
+<style>
+  .lib { display: grid; grid-template-columns: 208px 1fr; height: 100%; }
+  .carts { background: #2a2625; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow: auto; border-right: 3px solid var(--ink); }
+  .cart { display: block; padding: 0; border: 3px solid var(--ink); background: var(--grey); text-align: left; transition: transform .2s cubic-bezier(.3, 2, .5, 1); }
+  .cart:hover { transform: translateX(6px); }
+  .cart[aria-selected='true'] { transform: translateX(8px); background: var(--g); outline: 3px solid var(--paper); }
+  .cart-art { display: block; height: 78px; overflow: hidden; border-bottom: 3px solid var(--ink); }
+  .cart-art :global(img), .cart-art svg { width: 100%; height: 100%; object-fit: cover; }
+  .cart-name { display: block; padding: 8px 10px 9px; font: 700 15px/1.1 var(--body); }
+  .cart[aria-selected='true'] .cart-name { color: #fff; }
+  .lib .cart-more { color: var(--paper); font-size: 15px; padding: 6px 2px; }
+  .panels { overflow: auto; overscroll-behavior: contain; container-type: inline-size; }
+  .game[hidden] { display: none; }
+  .player { background: var(--ink); }
+  .stagebox { height: min(56.25cqw, 340px); overflow: hidden; display: grid; grid-template: 100% / 100%; background: #000; }
+  .stagebox :global(img) { width: 100%; height: 100%; object-fit: contain; }
+  .stagebox:has(:global(iframe)) { height: min(56.25cqw, 74vh); }
+  .stagebox :global(iframe) { width: 100%; height: 100%; border: 0; }
+  .thumbs { display: flex; gap: 6px; padding: 8px; overflow-x: auto; }
+  .thumbs button { flex: 1 1 0; min-width: 74px; padding: 0; border: 3px solid transparent; background: none; opacity: .65; }
+  .thumbs button.on, .thumbs button:hover { border-color: var(--yellow); opacity: 1; }
+  .thumbs :global(img) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .info { padding: 24px 28px 32px; }
+  .info h3 { font-size: 34px !important; margin-bottom: 4px !important; }
+  .meta { font-weight: 600; color: var(--grey-2); }
+  .pitch { font-size: 18px; line-height: 1.45; }
+  dl { margin: 24px 0 20px; display: grid; gap: 14px; }
+  dt { font-weight: 800; } dd { margin: 0; max-width: 60ch; }
+  .ctrl { font-size: 15px; }
+  @container (min-width: 700px) { dl { grid-template-columns: repeat(3, 1fr); gap: 22px; } }
+  @media (max-width: 760px) {
+    .lib { grid-template-columns: 1fr; height: auto; }
+    .carts { flex-direction: row; border-right: 0; border-bottom: 3px solid var(--ink); }
+    .cart { flex: 0 0 140px; } .cart:hover, .cart[aria-selected='true'] { transform: none; }
+    .cart-more { flex: none; align-self: center; }
+    .panels { overflow: visible; }
+  }
+</style>

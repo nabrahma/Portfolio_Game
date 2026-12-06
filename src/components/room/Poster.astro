@@ -1,0 +1,109 @@
+---
+// The print frame around the room: green running header, pink name, starburst.
+import { site } from '@/content/site';
+
+const burst = (n: number, r1: number, r2: number) =>
+  Array.from({ length: n * 2 }, (_, i) => {
+    const a = (i / (n * 2)) * Math.PI * 2, r = i % 2 ? r2 : r1;
+    return `${(100 + Math.cos(a) * r).toFixed(1)},${(100 + Math.sin(a) * r).toFixed(1)}`;
+  }).join(' ');
+const run = Array.from({ length: 4 });
+---
+
+<header class="p-head" id="p-head">
+  <div class="run" aria-hidden="true">
+    <div class="run-in">
+      {run.map(() => <span><b>NABASKAR</b> ✦ <i>GAME DEV 2028</i> ✦✧✦✦ <b>PLAY</b> ✦ <i>TECH ART</i> ✦✧ <b>CODE</b> ✦ <i>TEST</i> ✦✧✦ </span>)}
+    </div>
+  </div>
+  <p class="p-note">Games, shaders and tools,<br />made in Gwalior, India.</p>
+  <nav class="p-nav" aria-label="Quick links">
+    <button class="pill" data-sound aria-pressed="false">Music <span data-sound-label>off</span></button>
+    <a class="pill solid" href="/resume">Résumé</a>
+  </nav>
+</header>
+
+<div class="p-foot" id="p-foot">
+  <svg class="p-badge" viewBox="0 0 120 140" aria-hidden="true">
+    <rect x="3" y="3" width="114" height="134" rx="14" fill="none" stroke="currentColor" stroke-width="3" />
+    <text x="60" y="44" text-anchor="middle" font-family="Dela Gothic One" font-size="34" fill="currentColor">NB</text>
+    <g stroke="currentColor" stroke-width="2.4">
+      {Array.from({ length: 28 }, (_, i) => { const a = (i / 28) * Math.PI * 2; return <line x1={60 + Math.cos(a) * 10} y1={92 + Math.sin(a) * 10} x2={60 + Math.cos(a) * 34} y2={92 + Math.sin(a) * 34} />; })}
+    </g>
+  </svg>
+  <div class="p-title">
+    <div class="p-row">
+      <svg width="26" height="26" viewBox="0 0 200 200" aria-hidden="true"><polygon points={burst(12, 100, 46)} fill="currentColor" /></svg>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="10" /><ellipse cx="12" cy="12" rx="4.500" ry="10" /><path d="M2 12h20M4 6.500h16M4 17.500h16" /></svg>
+      <span class="p-tag"><b>2027</b><i>Play play play</i></span>
+      <span class="p-line">Technical art, gameplay code and QA.</span>
+    </div>
+    <h1>{site.name}</h1>
+  </div>
+  <button class="p-enter" id="enter"><span>Scroll to go inside</span><svg width="18" height="22" viewBox="0 0 18 22" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M9 1v18M2 12l7 8 7-8" /></svg></button>
+</div>
+
+<button class="burst" id="burst" aria-label="Open to summer 2027 internships. Get in touch.">
+  <svg viewBox="0 0 200 200" aria-hidden="true">
+    <g class="burst-star"><polygon points={burst(18, 98, 80)} fill="#151312" transform="translate(4 5)" /><polygon points={burst(18, 98, 80)} fill="#d8d4c3" /></g>
+    <g transform="rotate(-9 100 112)"><ellipse cx="112" cy="122" rx="66" ry="30" fill="#151312" /><ellipse cx="110" cy="118" rx="66" ry="30" fill="#1d8b32" />{[52, 40, 28, 16].map((r) => <ellipse cx={110 + (52 - r) * .3} cy={118 + (52 - r) * .14} rx={r} ry={r * .44} fill="none" stroke="#0f6427" stroke-width="2" />)}</g>
+    <g font-family="Dela Gothic One" text-anchor="middle">
+      <text x="103" y="115" font-size="46" fill="#151312">2027</text><text x="101.500" y="112.500" font-size="46" fill="#151312">2027</text><text x="100" y="110" font-size="46" fill="#f0438f">2027</text>
+      <text x="100" y="64" font-size="15" fill="#151312">HIRE ME</text>
+    </g>
+  </svg>
+</button>
+
+<div class="secrets" id="secrets" aria-live="polite"><span>Room secrets</span> <b data-found>0</b>/<b data-total>20</b></div>
+
+<style>
+  .p-head { position: fixed; z-index: 5; inset: 0 0 auto; height: 52px; display: flex; align-items: center; gap: 22px; padding: 0 28px; color: #2b9a48; background: var(--night); }
+  .run { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; font: 400 19px/1 var(--display); letter-spacing: .02em; }
+  .run-in { display: inline-block; animation: run 60s linear infinite; }
+  .run i { font-style: normal; color: transparent; -webkit-text-stroke: 1px #2b9a48; }
+  @keyframes run { to { transform: translateX(-50%); } }
+  .p-note { margin: 0; font: 400 9.5px/1.6 var(--wide); text-align: right; text-transform: uppercase; white-space: nowrap; }
+  .p-nav { display: flex; gap: 8px; }
+  .pill { font: 400 11px/1 var(--wide); padding: 9px 13px 10px; border-radius: 99px; border: 2px solid #2b9a48; background: none; color: #46b963; text-decoration: none; white-space: nowrap; }
+  .pill.solid { background: #2b9a48; color: var(--night); }
+  .pill:hover { background: var(--pink); border-color: var(--pink); color: #fff; }
+
+  .p-foot { position: fixed; z-index: 5; inset: auto 0 0; height: var(--foot, 178px); display: flex; align-items: center; gap: 26px; padding: 0 28px; color: var(--pink); background: var(--night); }
+  .p-badge { height: calc(var(--foot, 178px) - 44px); flex: none; }
+  .p-title { min-width: 0; flex: 1; }
+  .p-row { display: flex; align-items: center; gap: 12px; }
+  .p-tag { display: inline-flex; border: 2px solid var(--pink); font: 400 11px/1 var(--wide); text-transform: uppercase; }
+  .p-tag b { background: var(--pink); color: var(--night); padding: 6px 12px; font-weight: 400; } .p-tag i { padding: 6px 14px; font-style: normal; }
+  .p-line { font: 400 13px/1 var(--wide); }
+  h1 { margin: 8px 0 0; font: 400 min(5.35vw, calc(var(--foot, 178px) * .56))/1 var(--display); letter-spacing: -.01em; text-transform: uppercase; white-space: nowrap; }
+  .p-enter { position: absolute; right: calc(clamp(150px, 14.5vw, 220px) + 46px); top: calc(var(--foot, 178px) * .11); display: flex; align-items: center; gap: 12px; padding: 6px 0; background: none; border: 0; color: var(--paper); font: 400 13px/1.4 var(--wide); }
+  .p-enter svg { flex: none; color: var(--yellow); animation: nudge 1.4s cubic-bezier(.6, 0, .3, 1) infinite; }
+  @keyframes nudge { 50% { transform: translateY(7px); } }
+  .p-enter:hover { color: var(--yellow); }
+
+  .burst { position: fixed; z-index: 6; right: 20px; bottom: 18px; width: clamp(150px, 14.5vw, 220px); background: none; border: 0; padding: 0; }
+  .burst svg { width: 100%; overflow: visible; }
+  .burst-star { transform-origin: 100px 100px; animation: spin 26s linear infinite; }
+  .burst:hover .burst-star { animation-duration: 4s; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .secrets { position: fixed; z-index: 5; left: 42px; top: 66px; padding: 6px 11px 7px; background: var(--ink); color: var(--paper); font: 400 10px/1 var(--wide); border: 2px solid var(--ink); opacity: 0; }
+  .secrets b { color: var(--yellow); font-weight: 400; }
+
+  @media (max-width: 900px) {
+    .p-note, .p-line, .p-badge { display: none; }
+    .p-head { padding: 0 14px; gap: 12px; }
+    .run { font-size: 16px; }
+  }
+  @media (max-width: 640px) {
+    .p-foot { padding: 0 14px 10px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 10px; }
+    .p-title { flex: none; }
+    h1 { font-size: 9vw; white-space: normal; width: min-content; margin-top: 10px; }
+    .p-tag i { display: none; }
+    .p-enter { position: static; }
+    .burst { width: 124px; right: 8px; bottom: 6px; }
+    .secrets { left: 20px; top: 62px; }
+    .pill { padding: 8px 10px 9px; font-size: 10px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .run-in, .burst-star, .p-enter svg { animation: none; } }
+</style>

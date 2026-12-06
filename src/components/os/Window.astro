@@ -1,0 +1,18 @@
+---
+import { byId } from '@/content/apps';
+interface Props { id: string; pad?: boolean }
+const { id, pad = true } = Astro.props;
+const app = byId(id);
+---
+
+<section class="win" id={`win-${id}`} data-app={id} data-w={app.w} data-h={app.h} style={`--c:${app.color}`} role="dialog" aria-label={app.name} tabindex="-1" hidden>
+  <header class="win-bar" data-drag>
+    <svg class="win-ico" viewBox="0 0 64 64" width="22" height="22" aria-hidden="true" set:html={app.icon} />
+    <h2>{app.title}</h2>
+    <span class="win-lines" aria-hidden="true"></span>
+    <button class="win-btn" data-max aria-label={`Maximise ${app.name}`}><svg viewBox="0 0 12 12" width="12" height="12"><path d="M1 1h10v10H1zM1 3h10" fill="none" stroke="currentColor" stroke-width="2" /></svg></button>
+    <button class="win-btn" data-close aria-label={`Close ${app.name}`}><svg viewBox="0 0 12 12" width="12" height="12"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="2.400" /></svg></button>
+  </header>
+  <div class:list={['win-body', pad && 'pad']} data-lenis-prevent><slot /></div>
+  <span class="win-grip" data-grip aria-hidden="true"></span>
+</section>

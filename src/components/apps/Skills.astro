@@ -1,0 +1,51 @@
+---
+// A node graph laid out at build time: column = how many steps from a starting skill, lane = track.
+import Window from '@/components/os/Window.astro';
+import { skills as all, tracks, type Skill, type Track } from '@/content/skills';
+
+const skills = import.meta.env.PUBLIC_ONLY_DONE === 'true' ? all.filter((s) => s.done) : all;
+const get = (id: string) => skills.find((s) => s.id === id);
+const depth = (s: Skill): number => Math.max(0, ...(s.from ?? []).map((f) => { const p = get(f); return p ? depth(p) + 1 : 0; }));
+const CW = 214, RH = 108;
+let top = 30;
+const pos: Record<string, { x: number; y: number }> = {};
+const lanes = (Object.keys(tracks) as Track[]).map((t) => {
+  const mine = skills.filter((s) => s.track === t), rows: Record<number, number> = {};
+  const y0 = top + 64;
+  for (const s of mine) { const d = depth(s); const r = (rows[d] ??= 0); rows[d]++; pos[s.id] = { x: 30 + d * CW, y: y0 + r * RH + (d % 2) * 16 }; }
+  const h = 64 + Math.max(1, ...Object.values(rows)) * RH + 22, lane = { t, y: top, h };
+  top += h + 16;
+  return lane;
+});
+const width = Math.max(...Object.values(pos).map((p) => p.x)) + 216;
+---
+
+<Window id="skills" pad={false}>
+  <div class="graph" data-graph style={`width:max(100%, ${width}px);height:${top}px`}>
+    {lanes.map((l) => <div class="lane" style={`top:${l.y}px;height:${l.h}px;--t:${tracks[l.t].color}`}><h3>{tracks[l.t].label}</h3><p>{tracks[l.t].line}</p></div>)}
+    <svg class="wires" width="100%" height={top} aria-hidden="true">{skills.flatMap((s) => (s.from ?? []).filter(get).map((f) => <path data-from={f} data-to={s.id} stroke={tracks[s.track].color} />))}</svg>
+    {skills.map((s) => (
+      <div class="node" id={`n-${s.id}`} data-node={s.id} style={`left:${pos[s.id].x}px;top:${pos[s.id].y}px;--t:${tracks[s.track].color}`} tabindex="0" role="group" aria-label={s.name}>
+        <b>{s.name}</b><span>{s.proof}</span>
+      </div>
+    ))}
+  </div>
+</Window>
+
+<style>
+  .graph { position: relative; background-color: #26242b; background-image: linear-gradient(#322f39 1px, transparent 1px), linear-gradient(90deg, #322f39 1px, transparent 1px); background-size: 24px 24px; color: var(--paper); }
+  .lane { position: absolute; left: 14px; right: 14px; border: 2px solid color-mix(in srgb, var(--t) 45%, transparent); background: color-mix(in srgb, var(--t) 7%, transparent); padding: 10px 16px; pointer-events: none; }
+  .lane h3 { display: inline; color: var(--t); font-size: 21px !important; margin-right: 12px !important; }
+  .lane p { display: inline; font-size: 15px; opacity: .85; }
+  .wires { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+  .wires path { fill: none; stroke-width: 3; opacity: .8; stroke-dasharray: 9 7; animation: flow 1.1s linear infinite; }
+  @keyframes flow { to { stroke-dashoffset: -16; } }
+  .node { position: absolute; width: 178px; background: #3a3742; border: 2px solid var(--ink); box-shadow: 4px 4px 0 rgb(0 0 0 / .5); touch-action: none; user-select: none; cursor: grab; }
+  .node b { display: block; padding: 7px 12px 8px; background: var(--t); color: var(--ink); font: 700 15px/1.15 var(--body); }
+  .node::before, .node::after { content: ''; position: absolute; top: 10px; width: 11px; height: 11px; border-radius: 50%; background: var(--paper); border: 2px solid var(--ink); }
+  .node::before { left: -8px; } .node::after { right: -8px; }
+  .node span { display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; line-height: 1.4; margin: 7px 12px 9px; }
+  .node:hover, .node:focus, .node.drag { z-index: 5; }
+  .node:hover span, .node:focus span { -webkit-line-clamp: 6; line-clamp: 6; }
+  @media (prefers-reduced-motion: reduce) { .wires path { animation: none; } }
+</style>
