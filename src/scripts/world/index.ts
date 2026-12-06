@@ -55,17 +55,20 @@ export async function createWorld(canvas: HTMLCanvasElement, srcs: Record<string
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
 
+  // No graphics card? The processor draws every pixel, so start small.
+  const gl = renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info'), weak = !!info && /swiftshader|llvmpipe|software|basic render/i.test(String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)));
+
   let done = 0;
   const all: Record<string, string> = { ...srcs, frog: frogUrl(frogSip, '0 20 242 260'), keeper: frogUrl(frogKeeper, '-78 20 398 300', 796, 600) }, names = Object.keys(all), step = () => on.progress(++done / (names.length + 1));
   const [, ...loaded] = await Promise.all([loadFonts().then(step), ...names.map((n) => loadImg(all[n]).then((i) => (step(), i)))]);
   const img: Record<string, HTMLImageElement | null> = Object.fromEntries(names.map((n, i) => [n, loaded[i] as HTMLImageElement | null]));
 
   // ----------------------------------------------------------- build
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 0.4, 70), ink = createInk(renderer, cam);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 0.4, 70), ink = createInk(renderer, cam, weak ? 0 : 4);
   const coarse = matchMedia('(pointer: coarse)').matches, sun = new THREE.DirectionalLight('#ffffff', 1);
   sun.position.copy(LIGHT);
   sun.castShadow = true;
-  sun.shadow.mapSize.setScalar(coarse ? 2048 : 4096);
+  sun.shadow.mapSize.setScalar(weak ? 1024 : coarse ? 2048 : 4096);
   Object.assign(sun.shadow.camera, { left: -14, right: 13, top: 12, bottom: -13, near: 1, far: 44 });
   sun.shadow.bias = -0.0006;
   sun.shadow.normalBias = 0.045;
@@ -87,7 +90,7 @@ export async function createWorld(canvas: HTMLCanvasElement, srcs: Record<string
 
   // ----------------------------------------------------------- layout
   const screen = document.getElementById('screen')!, os = document.getElementById('os')!;
-  let vw = 0, vh = 0, W = 0, H = 0, keys: Key[] = [], tall = false, resized = true, quality = 1;
+  let vw = 0, vh = 0, W = 0, H = 0, keys: Key[] = [], tall = false, resized = true, quality = weak ? 0.4 : 1;
   let posCurve!: THREE.CatmullRomCurve3, lookCurve!: THREE.CatmullRomCurve3;
   const centre = new THREE.Vector3(), dockPos = new THREE.Vector3(), corners = [0, 1, 2, 3].map(() => new THREE.Vector3()), flat = [0, 1, 2, 3].map(() => new THREE.Vector2());
   function measure() {

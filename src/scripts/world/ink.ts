@@ -39,8 +39,8 @@ void main() {
 }`;
 const VERT = /* glsl */ `out vec2 uv; void main() { uv = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(uv * 2. - 1., 0., 1.); }`;
 
-export function createInk(renderer: THREE.WebGLRenderer, cam: THREE.PerspectiveCamera) {
-  const rt = new THREE.WebGLRenderTarget(4, 4, { samples: 4, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) });
+export function createInk(renderer: THREE.WebGLRenderer, cam: THREE.PerspectiveCamera, samples = 4) {
+  const rt = new THREE.WebGLRenderTarget(4, 4, { samples, depthTexture: new THREE.DepthTexture(4, 4, THREE.UnsignedIntType) });
   rt.texture.colorSpace = THREE.NoColorSpace;
   const mat = new THREE.RawShaderMaterial({
     glslVersion: THREE.GLSL3, vertexShader: VERT, fragmentShader: FRAG, depthTest: false, depthWrite: false, blending: THREE.NoBlending,
