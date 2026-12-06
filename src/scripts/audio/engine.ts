@@ -6,7 +6,7 @@ export type Stem = 'drums' | 'bass' | 'chords' | 'lead';
 export type Hit = 'kick' | 'snare' | 'hat' | 'note';
 
 const hz = (m: number) => 440 * Math.pow(2, (m - 69) / 12);
-const LEVEL = 0.95;
+const LEVEL = 0.8;
 
 class Engine {
   ctx: AudioContext | null = null;
@@ -38,16 +38,16 @@ class Engine {
       this.mix = gain(1); this.duck = gain(1); this.out = gain(0); this.hall = gain(1); this.fx = gain(0.55); this.airGain = gain(0.5);
 
       // Tape machine: roll off the top, saturate a little, then let the speed drift.
-      const tone = (this.tone_ = c.createBiquadFilter()); tone.type = 'lowpass'; tone.frequency.value = 9500; tone.Q.value = 0.4;
+      const tone = (this.tone_ = c.createBiquadFilter()); tone.type = 'lowpass'; tone.frequency.value = 5200; tone.Q.value = 0.4;
       const low = c.createBiquadFilter(); low.type = 'lowshelf'; low.frequency.value = 160; low.gain.value = -1;
       const sat = c.createWaveShaper(); sat.curve = Float32Array.from({ length: 513 }, (_, i) => Math.tanh((i / 256 - 1) * 1.5) / Math.tanh(1.5)); sat.oversample = '2x';
       const wow = c.createDelay(0.1); wow.delayTime.value = 0.02;
-      for (const [f, d] of [[0.43, 0.0013], [5.7, 0.00009]]) { const o = c.createOscillator(); o.frequency.value = f; o.connect(gain(d)).connect(wow.delayTime); o.start(); }
+      for (const [f, d] of [[0.31, 0.0021], [0.13, 0.0012], [5.3, 0.0001]]) { const o = c.createOscillator(); o.frequency.value = f; o.connect(gain(d)).connect(wow.delayTime); o.start(); }
       this.duck.connect(this.mix);
       this.mix.connect(tone).connect(low).connect(sat).connect(wow).connect(this.out);
 
       const conv = c.createConvolver(); conv.buffer = play.hall(c);
-      this.hall.connect(conv).connect(gain(0.9)).connect(this.duck);
+      this.hall.connect(conv).connect(gain(1.35)).connect(this.duck);
       this.echo = c.createDelay(1.5);
       const fb = gain(0.34), dull = c.createBiquadFilter(); dull.type = 'lowpass'; dull.frequency.value = 2200;
       this.echo.connect(dull).connect(fb).connect(this.echo); dull.connect(gain(0.35)).connect(this.duck);
@@ -114,25 +114,30 @@ class Engine {
     const chord = (this.chord = s.chords[bar % s.chords.length]), human = () => t + Math.random() * 0.012;
     const full = part === 'A' || part === 'B';
 
-    if (inPart === 0) this.tone_.frequency.setTargetAtTime(full ? 9500 : part === 'O' ? 2400 : 4200, t, 0.5);
+    if (inPart === 0) this.tone_.frequency.setTargetAtTime(full ? 5200 : part === 'O' ? 1300 : 2300, t, 0.5);
     if (i % 4 === 0) this.later(t, () => this.beats.forEach((f) => f(step / 4)));
 
     if (this.stems.drums && full) {
       const fillBar = inPart >= 60 && s.form[at + 1] !== 'A';
       if (s.kick[i] === 'x' && !fillBar) { this.sample('kick', t, 0.42, this.mix); this.duck.gain.setValueAtTime(0.62, t); this.duck.gain.linearRampToValueAtTime(1, t + 0.24); this.later(t, () => this.hits.forEach((f) => f('kick'))); }
-      if (s.snare[i] === 'x') { this.sample('snare', human(), 0.5, this.mix, 0.2); this.later(t, () => this.hits.forEach((f) => f('snare'))); }
-      if (s.hat[i] === 'x') { this.sample(i === 14 && bar === 3 ? 'open' : 'hat', human(), i % 4 === 0 ? 0.5 : 0.3 + Math.random() * 0.1, this.mix); if (i % 4 === 2) this.later(t, () => this.hits.forEach((f) => f('hat'))); }
+      if (s.snare[i] === 'x') { this.sample('snare', human() + 0.012, 0.42, this.mix, 0.5); this.later(t, () => this.hits.forEach((f) => f('snare'))); }
+      if (s.hat[i] === 'x') { this.sample(i === 14 && bar === 3 ? 'open' : 'hat', human(), i % 4 === 0 ? 0.34 : 0.2 + Math.random() * 0.08, this.mix); if (i % 4 === 2) this.later(t, () => this.hits.forEach((f) => f('hat'))); }
     }
-    if (this.stems.bass && (full || part === 'C') && s.bass[i] !== '.') this.sub(t, hz(chord.bass + (s.bass[i] === 'f' ? 7 : s.bass[i] === 'o' ? 12 : 0)), six * (part === 'C' ? 6 : 4.5));
+    if (this.stems.bass && (full || part === 'C') && s.bass[i] !== '.') this.sub(t, hz(chord.bass + (s.bass[i] === 'f' ? 7 : s.bass[i] === 'o' ? 12 : 0)), six * 9);
     if (this.stems.chords) {
-      const k = s.pick[i];
-      if (k >= 0) this.note(s.hands, human(), chord.notes[k % chord.notes.length], (s.hands === 'guitar' ? 0.95 : 0.5) + Math.random() * 0.08, six * 7, 0.32);
-      if (i === 0 && (part === 'B' || part === 'C')) chord.notes.forEach((n, j) => this.note(s.hands === 'guitar' ? 'rhodes' : s.hands, t + j * 0.022, n, 0.17, six * 14, 0.3));
-      if (part === 'B' && i === 8 && bar % 2) this.note('bell', t, chord.notes[3] + 12, 0.14, six * 6, 0.6);
+      const k = s.pick[i], soft = part === 'C' ? 0.55 : part === 'I' || part === 'O' ? 0.85 : 1;
+      if (k >= 0) {
+        const n = chord.notes[k % chord.notes.length], v = ((s.hands === 'guitar' ? 0.95 : 0.52) + (k === 0 ? 0.1 : 0) + Math.random() * 0.1) * soft;
+        this.note(s.hands, human(), n, v, six * 10, 0.5);
+        if (s.hands === 'guitar' && part === 'B') this.note('guitar', t + 0.026, n, v * 0.4, six * 8, 0.8); // a second take, slightly late
+      }
+      // a low pad, like someone humming in the next room
+      if (i === 0 && part !== 'I') [chord.notes[1], chord.notes[3]].forEach((n) => this.note('ooh', t, n, part === 'A' ? 0.07 : 0.12, six * 15, 0.9));
+      if (i === 0 && part === 'C') chord.notes.forEach((n, j) => this.note('piano', t + j * 0.05, n, 0.13, six * 14, 0.7));
     }
-    if (this.stems.lead && (part === 'B' || part === 'C')) for (const [st, n, len] of s.hooks[at % 2]) if (st === inPart) {
-      this.note(s.lead, human(), n, s.lead === 'guitar' ? 0.95 : 0.6, six * len + 0.2, 0.5, true);
-      if (s.lead !== 'ooh' && part === 'B' && len >= 6) this.note('ooh', t, n - 12, 0.2, six * len + 0.3, 0.6);
+    if (this.stems.lead && (part === 'B' || part === 'C' || part === 'O')) for (const [st, n, len] of s.hooks[at % 2]) if (st === inPart) {
+      this.note(s.lead, human(), n, s.lead === 'guitar' ? 0.95 : s.lead === 'ooh' ? 0.62 : 0.55, six * len + 0.3, 0.8, true);
+      if (s.lead !== 'ooh' && part === 'B' && len >= 8) this.note('ooh', t, n, 0.16, six * len + 0.3, 0.9);
       this.later(t, () => this.hits.forEach((f) => f('note')));
     }
   }
@@ -157,24 +162,24 @@ class Engine {
   private sub(t: number, f: number, dur: number) {
     const c = this.ctx!, o = c.createOscillator(), h = c.createOscillator(), g = c.createGain(), hg = c.createGain();
     o.frequency.value = f; h.type = 'triangle'; h.frequency.value = f * 2; hg.gain.value = 0.34;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.13, t + 0.02); g.gain.setValueAtTime(0.13, t + dur * 0.6); g.gain.linearRampToValueAtTime(0, t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16, t + 0.05); g.gain.setValueAtTime(0.16, t + dur * 0.6); g.gain.linearRampToValueAtTime(0, t + dur);
     o.connect(g); h.connect(hg).connect(g); g.connect(this.duck);
     for (const x of [o, h]) { x.start(t); x.stop(t + dur + 0.05); }
   }
 
   // ------------------------------------------------------------- effects
   private now() { return this.ctx && this.ctx.state === 'running' ? this.ctx.currentTime : null; }
-  /** A plucked string from the chord playing now, so clicking around the room stays in key. */
+  /** A soft piano note from the chord playing now, so clicking around the room stays in key. */
   pluck(i = 0, _type?: OscillatorType, v = 0.3) {
     const t = this.now(); if (t === null) return;
     const n = this.chord.notes;
-    this.note('guitar', t, n[i % n.length] + 12 * (1 + (Math.floor(i / n.length) % 2)), Math.min(0.5, v * 1.6), 1.2, 0.35, false, this.fx);
+    this.note('piano', t, n[1 + (i % (n.length - 1))] + 12, Math.min(0.3, v), 1.6, 0.6, false, this.fx);
   }
   /** Drum machine pads. */
   pad(k: Hit, i: number) {
     this.wake();
     const t = this.ctx!.currentTime;
-    if (k === 'note') this.note(i % 2 ? 'bell' : 'rhodes', t, this.chord.notes[i % 4] + (i > 3 ? 12 : 0), 0.6, 1.4, 0.4, true, this.fx);
+    if (k === 'note') this.note('piano', t, this.chord.notes[1 + (i % 4)] + (i > 3 ? 12 : 0), 0.6, 1.4, 0.4, true, this.fx);
     else this.sample(k === 'hat' && i === 14 ? 'open' : k, t, k === 'kick' ? 1.2 : 0.9, this.fx);
   }
   tone(f: number, dur = 0.1, type: OscillatorType = 'square', v = 0.12, slide = 1, delay = 0) {
@@ -193,21 +198,19 @@ class Engine {
     s.connect(b).connect(g).connect(this.fx); s.start(t, Math.random() * 0.5, dur + 0.05);
   }
   sfx = {
-    tick: () => this.tone(1300, 0.025, 'triangle', 0.07),
-    click: () => this.tone(520, 0.06, 'triangle', 0.14, 0.6),
-    open: () => { this.tone(330, 0.1, 'triangle', 0.2, 1.6); this.tone(660, 0.14, 'triangle', 0.14, 1.2, 0.06); },
-    close: () => this.tone(520, 0.12, 'triangle', 0.18, 0.5),
+    tick: () => this.tone(700, 0.02, 'triangle', 0.05),
+    click: () => this.tone(340, 0.05, 'triangle', 0.12, 0.6),
+    boom: () => { this.tone(110, 0.5, 'sine', 0.6, 0.3); this.hiss(0.4, 700, 0.4); },
+    open: () => this.tone(220, 0.22, 'sine', 0.22, 1.5),
+    close: () => this.tone(260, 0.2, 'sine', 0.18, 0.6),
     key: () => { this.hiss(0.04, 3200, 0.3); this.tone(180 + Math.random() * 60, 0.03, 'square', 0.05); },
     thud: () => { this.tone(130, 0.18, 'sine', 0.5, 0.4); this.hiss(0.06, 500, 0.2); },
     rustle: () => { for (let i = 0; i < 3; i++) setTimeout(() => this.hiss(0.1, 4200 + i * 600, 0.16), i * 60); },
     power: () => { this.tone(60, 0.4, 'sine', 0.5, 2.4); this.hiss(0.3, 6000, 0.1, 'highpass'); },
     off: () => { this.tone(900, 0.25, 'sine', 0.2, 0.06); },
-    win: () => [523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.14, 'square', 0.07, 1, i * 0.07)),
-    unlock: () => [659, 988].forEach((f, i) => this.tone(f, 0.18, 'square', 0.06, 1, i * 0.09)),
-    meow: () => { this.tone(520, 0.16, 'sawtooth', 0.06, 1.5); this.tone(760, 0.3, 'sawtooth', 0.06, 0.6, 0.15); },
-    purr: () => { for (let i = 0; i < 14; i++) this.tone(52, 0.035, 'sawtooth', 0.12, 0.9, i * 0.045); },
-    boom: () => { this.tone(110, 0.5, 'sine', 0.6, 0.3); this.hiss(0.4, 700, 0.4); },
-    coin: () => { this.tone(988, 0.07, 'square', 0.07); this.tone(1319, 0.26, 'square', 0.07, 1, 0.07); },
+    win: () => [0, 2, 3].forEach((k, i) => setTimeout(() => this.pluck(k), i * 140)),
+    unlock: () => [1, 3].forEach((k, i) => setTimeout(() => this.pluck(k), i * 160)),
+    coin: () => this.pluck(2),
   };
 }
 

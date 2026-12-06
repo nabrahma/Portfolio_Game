@@ -12,7 +12,7 @@ const games = import.meta.env.PUBLIC_ONLY_DONE === 'true' ? all.filter((g) => g.
     <div class="carts" role="tablist" aria-label="Games">
       {games.map((g, i) => (
         <button class="cart" role="tab" id={`gt-${g.slug}`} aria-controls={`gp-${g.slug}`} aria-selected={i === 0 ? 'true' : 'false'} style={`--g:${g.color}`}>
-          <span class="cart-art">{g.cover ? <Image src={g.cover} alt="" width={200} height={120} fit="cover" /> : <Fragment><svg viewBox="0 0 200 120" aria-hidden="true"><rect width="200" height="120" fill="#43093f" /><g transform="translate(64 62) rotate(-14)"><rect x="-32" y="-32" width="64" height="64" rx="9" fill="#e9e5d5" stroke="#151312" stroke-width="4" /><g fill="#151312"><circle cx="-15" cy="-15" r="6" /><circle cx="15" cy="15" r="6" /><circle r="6" /></g></g><g transform="translate(138 58) rotate(12)"><rect x="-32" y="-32" width="64" height="64" rx="9" fill="#f0438f" stroke="#151312" stroke-width="4" /><g fill="#151312"><circle cx="-15" cy="-15" r="6" /><circle cx="15" cy="15" r="6" /><circle cx="15" cy="-15" r="6" /><circle cx="-15" cy="15" r="6" /><circle r="6" /></g></g></svg></Fragment>}</span>
+          <span class="cart-art">{g.cover ? <Image src={g.cover} alt="" width={200} height={120} fit="cover" /> : <Fragment><svg viewBox="0 0 200 120" aria-hidden="true"><rect width="200" height="120" fill="#22211f" /><g transform="translate(64 62) rotate(-14)"><rect x="-32" y="-32" width="64" height="64" rx="9" fill="#e3e0db" stroke="#0d0c0c" stroke-width="4" /><g fill="#0d0c0c"><circle cx="-15" cy="-15" r="6" /><circle cx="15" cy="15" r="6" /><circle r="6" /></g></g><g transform="translate(138 58) rotate(12)"><rect x="-32" y="-32" width="64" height="64" rx="9" fill="#d4231d" stroke="#0d0c0c" stroke-width="4" /><g fill="#0d0c0c"><circle cx="-15" cy="-15" r="6" /><circle cx="15" cy="15" r="6" /><circle cx="15" cy="-15" r="6" /><circle cx="-15" cy="15" r="6" /><circle r="6" /></g></g></svg></Fragment>}</span>
           <span class="cart-name">{g.title}</span>
         </button>
       ))}
@@ -50,7 +50,7 @@ const games = import.meta.env.PUBLIC_ONLY_DONE === 'true' ? all.filter((g) => g.
 
 <style>
   .lib { display: grid; grid-template-columns: 208px 1fr; height: 100%; }
-  .carts { background: #2a2625; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow: auto; border-right: 3px solid var(--ink); }
+  .carts { background: #282725; padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow: auto; border-right: 3px solid var(--ink); }
   .cart { display: block; padding: 0; border: 3px solid var(--ink); background: var(--grey); text-align: left; transition: transform .2s cubic-bezier(.3, 2, .5, 1); }
   .cart:hover { transform: translateX(6px); }
   .cart[aria-selected='true'] { transform: translateX(8px); background: var(--g); outline: 3px solid var(--paper); }

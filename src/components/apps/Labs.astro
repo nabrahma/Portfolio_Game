@@ -31,7 +31,7 @@ import Window from '@/components/os/Window.astro';
 
 <style is:global>
   .lab { display: grid; grid-template-columns: 1fr 280px; height: 100%; }
-  .lab .view { position: relative; min-width: 0; min-height: 0; background: #1d1b22; overflow: hidden; cursor: crosshair; touch-action: none; }
+  .lab .view { position: relative; min-width: 0; min-height: 0; background: #1e1d1b; overflow: hidden; cursor: crosshair; touch-action: none; }
   .lab .view canvas { position: absolute; inset: 0; }
   .lab .wait { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; max-width: none; color: var(--paper); font: 400 12px/1 var(--wide); }
   .lab .side { border-left: 3px solid var(--ink); padding: 18px; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
@@ -45,7 +45,7 @@ import Window from '@/components/os/Window.astro';
   .lab input[type='range'] { width: 100%; accent-color: var(--ink); height: 24px; }
   .lab input[type='checkbox'] { width: 19px; height: 19px; accent-color: var(--ink); }
   .lab summary { font-weight: 700; font-size: 14px; }
-  .lab pre { margin: 10px 0 0; padding: 12px; background: var(--ink); color: #bfe8a8; font: 12px/1.5 ui-monospace, Consolas, monospace; overflow: auto; white-space: pre; }
+  .lab pre { margin: 10px 0 0; padding: 12px; background: var(--ink); color: #d4d3d1; font: 12px/1.5 ui-monospace, Consolas, monospace; overflow: auto; white-space: pre; }
   .lab .hud { position: absolute; z-index: 2; left: 14px; top: 14px; margin: 0; display: grid; grid-template-columns: auto auto; gap: 3px 14px; padding: 11px 15px; background: rgb(21 19 18 / .85); color: var(--paper); font: 600 13px/1.4 var(--body); pointer-events: none; font-variant-numeric: tabular-nums; }
   .lab .hud dd { margin: 0; text-align: right; color: var(--yellow); }
   @container (max-width: 620px) { .lab { grid-template: 46% 1fr / 1fr; } .lab .side { border-left: 0; border-top: 3px solid var(--ink); } }

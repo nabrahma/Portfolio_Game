@@ -15,13 +15,13 @@ void main() {
   p = m + mat2(cos(an), -sin(an), sin(an), cos(an)) * d * (1. - .28 * g);
   float r = length(p) + 1e-4, a = atan(p.y, p.x), l = log(r);
   float k = r * (1. + .2 * sin(3. * a + .6 + .6 * l) + .07 * sin(5. * a - 1.2 * l) + .05 * sin(2. * a + 1.));
-  float v = log(k + .012) * 5.6 - t * .16 - pulse * .18;
+  float v = log(k + .012) * 5.6 - t * .07 - pulse * .08;
   float w = fwidth(v);
   float e = abs(fract(v) - .5);
   float line = smoothstep(.5 - w * 1.7, .5 - w * .6, e) * smoothstep(.7, .2, w);
   float band = mod(floor(v), 2.);
   vec3 c = base * (1. - .07 * band) * (1. + .06 * p.y);
-  c = mix(c, base * .34, line);
+  c = mix(c, dot(base, vec3(.33)) < .25 ? base * 2.1 : base * .4, line);
   o = vec4(c, 1.);
 }`;
 const VERT = `#version 300 es
@@ -31,9 +31,9 @@ const rgb = (hex: string) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h
 
 export function initWallpaper() {
   const cv = document.getElementById('wallpaper') as HTMLCanvasElement;
-  const state = { mx: 0, my: 0, swirl: 0.9, pulse: 0, c: rgb('#1b55a8') };
+  const state = { mx: 0, my: 0, swirl: 0.9, pulse: 0, c: rgb('#242323') };
   const gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' });
-  cv.style.background = '#1b55a8';
+  cv.style.background = '#242323';
   initPaint(state, cv);
   if (!gl) return;
 
@@ -54,11 +54,12 @@ export function initWallpaper() {
   size();
   addEventListener('resize', size);
   addEventListener('pointermove', (e) => gsap.to(state, { mx: (e.clientX - innerWidth / 2) / innerHeight, my: -(e.clientY - innerHeight / 2) / innerHeight, duration: 0.9, ease: 'power2.out', overwrite: 'auto' }));
-  audio.onBeat(() => gsap.fromTo(state, { pulse: 0 }, { pulse: 1, duration: 0.5, ease: 'power3.out', overwrite: 'auto', onComplete: () => { base += 0.18; state.pulse = 0; } }));
+  audio.onBeat(() => gsap.fromTo(state, { pulse: 0 }, { pulse: 1, duration: 0.9, ease: 'power3.out', overwrite: 'auto', onComplete: () => { base += 0.08 / 0.07 * 1.0; state.pulse = 0; } }));
 
+  const scr = document.getElementById('screen')!, showing = () => document.body.classList.contains('inside') || Number(scr.style.getPropertyValue('--in')) > 0.1;
   let base = 0, frame = 0;
   gsap.ticker.add((time) => {
-    if (document.hidden || (frame++ & 1)) return; // 30 fps is plenty for a wallpaper
+    if (document.hidden || (frame++ & 1) || !showing()) return; // 30 fps is plenty for a wallpaper, and 0 is plenty while it's hidden
     gl.uniform2f(u.res, cv.width, cv.height);
     gl.uniform1f(u.t, still ? 4 : time + base);
     gl.uniform1f(u.swirl, state.swirl);
@@ -71,7 +72,7 @@ export function initWallpaper() {
 
 function initPaint(state: { swirl: number; c: { r: number; g: number; b: number } }, wall: HTMLCanvasElement) {
   const cv = document.getElementById('paint') as HTMLCanvasElement, g = cv.getContext('2d', { willReadFrequently: true })!;
-  let tool = 'move', color = '#1b55a8', last: [number, number] | null = null, box: HTMLElement | null = null, from = [0, 0];
+  let tool = 'move', color = '#242323', last: [number, number] | null = null, box: HTMLElement | null = null, from = [0, 0];
   document.body.dataset.tool = tool;
   const size = () => {
     const keep = cv.width ? g.getImageData(0, 0, cv.width, cv.height) : null;
@@ -95,7 +96,7 @@ function initPaint(state: { swirl: number; c: { r: number; g: number; b: number 
     if (tool === 'move' && e.pointerType === 'mouse') {
       from = [x, y];
       box = document.createElement('div');
-      box.style.cssText = 'position:absolute;z-index:9;border:2px dashed #e9e5d5;background:rgb(233 229 213/.12);pointer-events:none';
+      box.style.cssText = 'position:absolute;z-index:9;border:2px dashed #e3e0db;background:rgb(233 229 213/.12);pointer-events:none';
       cv.parentElement!.append(box);
     }
   });
@@ -112,7 +113,7 @@ function initPaint(state: { swirl: number; c: { r: number; g: number; b: number 
   function dot(x0: number, y0: number, x1: number, y1: number) {
     g.globalCompositeOperation = tool === 'eraser' ? 'destination-out' : 'source-over';
     g.lineCap = 'round';
-    for (const [w, c] of tool === 'eraser' ? [[60, '#000']] : [[22, '#151312'], [16, color]] as [number, string][]) {
+    for (const [w, c] of tool === 'eraser' ? [[60, '#000']] : [[22, '#0d0c0c'], [16, color]] as [number, string][]) {
       g.lineWidth = w as number; g.strokeStyle = c as string;
       g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
     }
@@ -133,10 +134,10 @@ function initPaint(state: { swirl: number; c: { r: number; g: number; b: number 
 type G = CanvasRenderingContext2D;
 function shape(g: G, c: string, path: () => void) {
   g.lineJoin = 'round';
-  g.save(); g.translate(5, 5); g.beginPath(); path(); g.fillStyle = '#151312'; g.fill(); g.restore();
-  g.beginPath(); path(); g.fillStyle = c; g.fill(); g.lineWidth = 4; g.strokeStyle = '#151312'; g.stroke();
+  g.save(); g.translate(5, 5); g.beginPath(); path(); g.fillStyle = '#0d0c0c'; g.fill(); g.restore();
+  g.beginPath(); path(); g.fillStyle = c; g.fill(); g.lineWidth = 4; g.strokeStyle = '#0d0c0c'; g.stroke();
 }
 function star(g: G, c: string) { shape(g, c, () => { for (let i = 0; i < 24; i++) { const r = i % 2 ? 30 : 46, a = (i / 24) * 6.283; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); }); }
-function smile(g: G, c: string) { shape(g, c, () => g.arc(0, 0, 36, 0, 7)); g.fillStyle = '#151312'; g.fillRect(-14, -14, 7, 16); g.fillRect(8, -14, 7, 16); g.beginPath(); g.arc(0, 4, 18, 0.3, 2.84); g.lineWidth = 5; g.stroke(); }
+function smile(g: G, c: string) { shape(g, c, () => g.arc(0, 0, 36, 0, 7)); g.fillStyle = '#0d0c0c'; g.fillRect(-14, -14, 7, 16); g.fillRect(8, -14, 7, 16); g.beginPath(); g.arc(0, 4, 18, 0.3, 2.84); g.lineWidth = 5; g.stroke(); }
 function heart(g: G, c: string) { shape(g, c, () => { g.moveTo(0, 36); g.bezierCurveTo(-60, -6, -34, -50, 0, -18); g.bezierCurveTo(34, -50, 60, -6, 0, 36); }); }
 function bolt(g: G, c: string) { shape(g, c, () => { g.moveTo(8, -46); g.lineTo(-28, 8); g.lineTo(-4, 8); g.lineTo(-10, 46); g.lineTo(28, -10); g.lineTo(4, -10); g.closePath(); }); }

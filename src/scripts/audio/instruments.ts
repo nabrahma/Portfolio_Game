@@ -18,12 +18,12 @@ function finish(d: Float32Array, sr: number, peak: number) {
 }
 
 /** Karplus-Strong: a burst of noise chasing its own tail becomes a nylon string. */
-export const guitar = (ctx: BaseAudioContext, m: number) => make(ctx, 2.6, (d, sr) => {
+export const guitar = (ctx: BaseAudioContext, m: number) => make(ctx, 3.4, (d, sr) => {
   const f = hz(m), exact = sr / f - 0.5, N = Math.floor(exact), frac = exact - N, line = new Float32Array(N + 1);
   let s = 0;
-  for (let i = 0; i <= N; i++) { s += (noise() - s) * 0.42; line[i] = s; } // soft fingertip, not a pick
+  for (let i = 0; i <= N; i++) { s += (noise() - s) * 0.3; line[i] = s; } // soft fingertip, not a pick
   for (let i = N; i > N * 0.13; i--) line[i] -= line[Math.floor(i - N * 0.13)] * 0.5; // plucked near the bridge
-  const loss = Math.pow(0.001, 1 / (f * (3.1 - (m - 50) * 0.03)));
+  const loss = Math.pow(0.001, 1 / (f * (3.8 - (m - 50) * 0.03)));
   let p = 0, prev = 0, body = 0, lp = 0;
   for (let i = 0; i < d.length; i++) {
     const a = line[p], b = line[(p + 1) % (N + 1)], y = a * frac + b * (1 - frac);
@@ -31,7 +31,7 @@ export const guitar = (ctx: BaseAudioContext, m: number) => make(ctx, 2.6, (d, s
     prev = y;
     p = (p + 1) % (N + 1);
     body += (y - body) * 0.06;
-    lp += (y + body * 1.5 - lp) * 0.34;
+    lp += (y + body * 1.9 - lp) * 0.24;
     d[i] = lp;
   }
   finish(d, sr, 0.7);
@@ -58,7 +58,6 @@ export const rhodes = (ctx: BaseAudioContext, m: number) => make(ctx, 3, (d, sr)
   for (let i = 0; i < d.length; i++) { const t = i / sr; d[i] = (Math.sin(w * i + 1.5 * Math.exp(-3.2 * t) * Math.sin(w * i)) * Math.exp(-1.1 * t) + 0.12 * Math.sin(w * i * 7.01) * Math.exp(-12 * t)) * Math.min(1, i / 220) * (1 - 0.14 * Math.sin(2 * Math.PI * 4.6 * t)); }
   finish(d, sr, 0.55);
 });
-export const bell = (ctx: BaseAudioContext, m: number) => make(ctx, 2.2, (d, sr) => { const f = hz(m); partials(d, sr, [[f, 1, 2.2], [f * 2, 0.28, 3.4], [f * 2.76, 0.18, 6], [f * 5.4, 0.08, 11]]); for (let i = 0; i < 120; i++) d[i] *= i / 120; finish(d, sr, 0.5); });
 /** A wordless hum: harmonics shaped by the vowel "oo". */
 export const ooh = (ctx: BaseAudioContext, m: number) => make(ctx, 2.4, (d, sr) => {
   const f = hz(m - 12), vowel = (x: number) => Math.exp(-(((x - 420) / 190) ** 2)) + 0.55 * Math.exp(-(((x - 860) / 210) ** 2)) + 0.08 * Math.exp(-(((x - 2500) / 500) ** 2));
@@ -67,7 +66,6 @@ export const ooh = (ctx: BaseAudioContext, m: number) => make(ctx, 2.4, (d, sr) 
   for (let i = 0; i < d.length; i++) { const t = i / sr; ph += (2 * Math.PI * f * (1 + 0.005 * Math.min(1, t * 2) * Math.sin(2 * Math.PI * 5.1 * t))) / sr; let y = 0; for (const [k, a] of hs) y += a * Math.sin(ph * k); d[i] = (y + noise() * 0.05) * Math.min(1, t / 0.09); }
   finish(d, sr, 0.5);
 });
-export const chip = (ctx: BaseAudioContext, m: number) => make(ctx, 1.4, (d, sr) => { let s = 0; const f = hz(m); for (let i = 0; i < d.length; i++) { const t = i / sr, q = ((t * f) % 1) < 0.25 ? 1 : -1; s += (q - s) * 0.2; d[i] = s * Math.exp(-2.2 * t) * Math.min(1, i / 90); } finish(d, sr, 0.34); });
 
 export const drums: Record<Kit, (ctx: BaseAudioContext) => AudioBuffer> = {
   kick: (c) => make(c, 0.42, (d, sr) => { let ph = 0; for (let i = 0; i < d.length; i++) { const t = i / sr; ph += (2 * Math.PI * (44 + 82 * Math.exp(-t * 26))) / sr; d[i] = Math.tanh(1.6 * Math.sin(ph) * Math.exp(-t * 9)) + (t < 0.004 ? noise() * 0.12 : 0); } finish(d, sr, 0.95); }),
@@ -81,4 +79,4 @@ export const air = {
   rain: (c: BaseAudioContext) => make(c, 6, (d, sr) => { let a = 0, b = 0; for (let i = 0; i < d.length; i++) { const n = noise(); a += (n - a) * 0.5; b += (a - b) * 0.08; d[i] = (a - b) * 0.11; } for (let k = 0; k < 130; k++) { const at = Math.floor(Math.random() * (d.length - 2000)), f = 900 + Math.random() * 2600, g = 0.03 + Math.random() * 0.11; for (let i = 0; i < 1400; i++) d[at + i] += Math.sin((i / sr) * 2 * Math.PI * f) * g * Math.exp(-i / 190); } }, 2),
 };
 
-export const hall = (c: BaseAudioContext) => make(c, 2.2, (d, sr) => { let lp = 0; for (let i = 0; i < d.length; i++) { const t = i / sr; lp += (noise() - lp) * (0.5 * Math.exp(-t * 1.2) + 0.05); d[i] = lp * Math.exp(-t * 2.6) * Math.min(1, t / 0.012); } }, 2);
+export const hall = (c: BaseAudioContext) => make(c, 3.6, (d, sr) => { let lp = 0; for (let i = 0; i < d.length; i++) { const t = i / sr; lp += (noise() - lp) * (0.4 * Math.exp(-t * 1.1) + 0.04); d[i] = lp * Math.exp(-t * 1.5) * Math.min(1, t / 0.012); } }, 2);

@@ -1,7 +1,6 @@
 // Behaviour for the programs on the desktop. The heavy ones (Three.js labs) load on first open.
 import { gsap } from 'gsap';
 import { audio, type Stem } from '../audio/engine';
-import { songs } from '../audio/songs';
 import { registerApp } from '../os/wm';
 import { toast } from '../ui';
 
@@ -129,7 +128,7 @@ function bugs() {
     if (done.has(id)) return;
     done.add(id);
     const b = el.getBBox(), c = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
-    for (const [k, v] of Object.entries({ cx: b.x + b.width / 2, cy: b.y + b.height / 2, rx: b.width / 2 + 12, ry: b.height / 2 + 12, fill: 'none', stroke: '#e14b35', 'stroke-width': 5, pathLength: 1, 'stroke-dasharray': 1 })) c.setAttribute(k, String(v));
+    for (const [k, v] of Object.entries({ cx: b.x + b.width / 2, cy: b.y + b.height / 2, rx: b.width / 2 + 12, ry: b.height / 2 + 12, fill: 'none', stroke: '#d4231d', 'stroke-width': 5, pathLength: 1, 'stroke-dasharray': 1 })) c.setAttribute(k, String(v));
     marks.append(c);
     gsap.fromTo(c, { attr: { 'stroke-dashoffset': 1 } }, { attr: { 'stroke-dashoffset': 0 }, duration: 0.5 });
     rep.parentElement!.insertBefore(rep, rep.parentElement!.querySelector('.report'));
@@ -177,7 +176,7 @@ function music() {
     const N = 30;
     for (let i = 0; i < N; i++) {
       const v = audio.playing ? data[Math.floor(Math.pow(i / N, 1.4) * 76) + 1] / 255 : 0.03, h = Math.max(1, Math.round(v * 13));
-      for (let k = 0; k < h; k++) { g.fillStyle = k > 9 ? '#f0438f' : k > 6 ? '#f6b631' : songs[audio.index].color; g.fillRect(i * 20 + 2, 144 - k * 11, 16, 8); }
+      for (let k = 0; k < h; k++) { g.fillStyle = k > 8 ? '#d4231d' : '#8f8c89'; g.fillRect(i * 20 + 2, 144 - k * 11, 16, 8); }
     }
   };
   gsap.ticker.add(draw);

@@ -1,4 +1,4 @@
-// The look: flat pop colours, three hard tones, black cast shadows. Plus the small modelling kit every prop is built from.
+// The look: flat greys and one red, three hard tones, black cast shadows. Plus the small modelling kit every prop is built from.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
@@ -7,13 +7,14 @@ import glyphs from './glyphs.json';
 // Colours are poster inks, not light. Skip all colour conversion so a hex on screen is the hex in code.
 THREE.ColorManagement.enabled = false;
 
+/** Warm greys and one red. The frog is the only thing allowed another colour. */
 export const C = {
-  ink: '#120e10', coal: '#2b272b', slate: '#57525a', grey: '#8d8892', silver: '#c9c5c4', white: '#fff8e6', cream: '#f0dfbb', tan: '#d3b98a',
-  red: '#f4281d', crimson: '#b8131f', pink: '#ff6fae', hot: '#f5337f', yellow: '#ffb703', gold: '#ffd23f', orange: '#ff7a14',
-  green: '#35ad1c', lime: '#8fe03a', forest: '#0b6b34', cyan: '#00a6cf', sky: '#53c3ea', blue: '#1443d1', navy: '#0a1f7a', violet: '#6a3fd0', plum: '#4b1468', teal: '#12a594',
+  ink: '#0d0c0c', coal: '#1e1d1d', slate: '#3b3939', grey: '#6d6a68', ash: '#8f8c89', silver: '#b4b1ad', paper: '#d6d3ce', white: '#efece7',
+  red: '#d4231d', wine: '#8a1512',
+  frog: '#6d8f5c', frogLight: '#86a873', lip: '#a3765b',
 };
 
-export const LIGHT = new THREE.Vector3(-7, 13, 8);
+export const LIGHT = new THREE.Vector3(-8, 13, 7);
 
 const VERT = /* glsl */ `
 #include <common>
@@ -47,10 +48,10 @@ void main() {
   float lit = smoothstep(.56 - aa, .56 + aa, d), mid = smoothstep(.05 - aa, .05 + aa, d);
   vec3 c = mix(base * darkT, mix(base * midT, base, lit), mid);
   float s = smoothstep(.3, .7, getShadowMask());
-  c = mix(c, mix(base * vec3(.055, .03, .06), c, s), mid);        // cast shadow: ink black
+  c = mix(c, mix(base * .07, c, s), mid);        // cast shadow: ink black
   vec3 h = normalize(L + normalize(vV));
   float sp = pow(max(dot(n, h), 0.), 48.);
-  c = mix(c, vec3(1., .985, .93), gloss * smoothstep(.55, .62, sp) * s);
+  c = mix(c, vec3(.97), gloss * smoothstep(.55, .62, sp) * s);
   gl_FragColor = vec4(mix(c, base, glow), 1.);
 }`;
 
@@ -60,13 +61,12 @@ const cache = new Map<string, THREE.ShaderMaterial>();
 export function toon(color: string, o: ToonOpts = {}) {
   const key = o.map ? '' : `${color}|${o.mid}|${o.dark}|${o.gloss}|${o.glow}|${o.side}`;
   if (key && cache.has(key)) return cache.get(key)!;
-  const mid = o.mid ?? 0.86, dark = o.dark ?? 0.42;
+  const mid = o.mid ?? 0.8, dark = o.dark ?? 0.4;
   const m = new THREE.ShaderMaterial({
     vertexShader: VERT, fragmentShader: FRAG, lights: true, side: o.side ?? THREE.FrontSide,
     uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.lights, {
       color: { value: new THREE.Color(color) }, map: { value: null }, useMap: { value: o.map ? 1 : 0 }, gloss: { value: o.gloss ?? 0 }, glow: { value: o.glow ?? 0 },
-      // Shade drifts towards violet, the way print does.
-      midT: { value: new THREE.Vector3(mid, mid * 0.95, mid * 0.98) }, darkT: { value: new THREE.Vector3(dark, dark * 0.72, dark * 0.95) },
+      midT: { value: new THREE.Vector3(mid, mid, mid) }, darkT: { value: new THREE.Vector3(dark, dark, dark) },
       uvT: { value: new THREE.Vector4(o.repeat?.[0] ?? 1, o.repeat?.[1] ?? 1, 0, 0) },
     }]),
   });

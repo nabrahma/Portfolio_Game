@@ -2,7 +2,7 @@
 // The live desktop. Scroll glues it to the TV glass, then it takes over the window.
 import '@/styles/os.css';
 import { apps, resumeIcon, trashIcon } from '@/content/apps';
-import { buddyHead } from '@/art/buddy';
+import { frogSip } from '@/art/frog';
 import About from '@/components/apps/About.astro';
 import Games from '@/components/apps/Games.astro';
 import Renders from '@/components/apps/Renders.astro';
@@ -21,7 +21,7 @@ const tools = [
   ['swirl', 'Swirl the wallpaper', '<path d="M12 12c0-3 5-2 5 2 0 5-9 6-11 0C4 7 10 2 16 4" fill="none" stroke="currentColor" stroke-width="2.600"/>'],
   ['eraser', 'Erase', '<path d="M13 4l8 7-9 9H7l-5-5zM8 9l7 7"/>'],
 ];
-const swatches = ['#1b55a8', '#f0438f', '#1d8b32', '#f3923b', '#6b146d', '#e9e5d5'];
+const swatches = ['#242323', '#d4231d', '#86837f', '#e3e0db', '#0d0c0c', '#6d8f5c'];
 ---
 
 <div class="screen" id="screen">
@@ -62,11 +62,10 @@ const swatches = ['#1b55a8', '#f0438f', '#1d8b32', '#f3923b', '#6b146d', '#e9e5d
   </div>
 
   <div class="attract" aria-hidden="true">
-    <div class="at-rings"><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="at-top"><span>NABASKAR TV ✦ CHANNEL 28 ✦ GAMES ✦ SHADERS ✦ TOOLS ✦ NABASKAR TV ✦ CHANNEL 28 ✦ GAMES ✦ SHADERS ✦ TOOLS ✦&nbsp;</span></div>
-    <svg class="at-buddy" viewBox="1650 686 160 134" set:html={buddyHead} />
-    <div class="at-press">PRESS START</div>
-    <div class="at-hud">{apps.map((a) => <svg viewBox="0 0 64 64" style={`background:${a.color}`} set:html={a.icon} />)}</div>
+    <i class="at-sun"></i>
+    <svg class="at-frog" viewBox="0 20 242 260" set:html={frogSip} />
+    <p class="at-press">press start</p>
+    <i class="at-scan"></i>
   </div>
   <div class="boot" id="boot" aria-hidden="true"><div class="boot-line"></div></div>
 </div>

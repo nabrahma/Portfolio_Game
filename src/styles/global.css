@@ -1,39 +1,37 @@
-@import '@fontsource/dela-gothic-one/latin-400.css';
+@import '@fontsource/archivo-black/latin-400.css';
 @import '@fontsource/michroma/latin-400.css';
-@import '@fontsource/gochi-hand/latin-400.css';
 @import '@fontsource/modak/devanagari-400.css';
 @import '@fontsource-variable/bricolage-grotesque/index.css';
 
 :root {
-  --ink: #151312;
+  --ink: #0d0c0c;
   --night: #1b1a18;
-  --paper: #e9e5d5;
-  --cream: #d8d4c3;
-  --bone: #b9b5aa;
-  --grey: #8f8c88;
-  --grey-2: #5d5a57;
-  --pink: #f0438f;
-  --pink-deep: #b3165f;
-  --magenta: #a3259c;
-  --plum: #6b146d;
-  --leaf: #1d8b32;
-  --lime: #6ccb3f;
-  --orange: #f3923b;
-  --rust: #a93b22;
-  --yellow: #f6b631;
-  --red: #e14b35;
-  --blue: #1b55a8;
-  --blue-deep: #12397a;
-  --peri: #6f79dc;
-  --teal: #2e9c93;
+  --paper: #e3e0db;
+  --cream: #d4d3d1;
+  --bone: #b6b5b3;
+  --grey: #8d8c8a;
+  --grey-2: #5c5b59;
+  --pink: #d4231d;
+  --pink-deep: #a81a15;
+  --magenta: #8a1512;
+  --plum: #3b3a38;
+  --leaf: #5f5e5c;
+  --lime: #9d9c9a;
+  --orange: #a5a4a2;
+  --rust: #5a5957;
+  --yellow: #b9b8b6;
+  --red: #d4231d;
+  --blue: #242323;
+  --blue-deep: #373634;
+  --peri: #848381;
+  --teal: #7b7a78;
 
-  --display: 'Dela Gothic One', 'Arial Black', sans-serif;
+  --display: 'Archivo Black', 'Arial Black', sans-serif;
   --wide: 'Michroma', 'Eurostile Extended', sans-serif;
   --body: 'Bricolage Grotesque Variable', system-ui, sans-serif;
-  --hand: 'Gochi Hand', cursive;
 
-  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='34' viewBox='0 0 30 34'%3E%3Cpath d='M3 2l1 25 6.500-5.500L15 32l6-2.600-4.600-9.800L25 19z' fill='%23151312' stroke='%23fffdf0' stroke-width='2.600' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, default;
-  --hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='34' viewBox='0 0 30 34'%3E%3Cpath d='M3 2l1 25 6.500-5.500L15 32l6-2.600-4.600-9.800L25 19z' fill='%23f0438f' stroke='%23fffdf0' stroke-width='2.600' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, pointer;
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='34' viewBox='0 0 30 34'%3E%3Cpath d='M3 2l1 25 6.500-5.500L15 32l6-2.600-4.600-9.800L25 19z' fill='%230d0c0c' stroke='%23efece7' stroke-width='2.600' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, default;
+  --hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='34' viewBox='0 0 30 34'%3E%3Cpath d='M3 2l1 25 6.500-5.500L15 32l6-2.600-4.600-9.800L25 19z' fill='%23d4231d' stroke='%23efece7' stroke-width='2.600' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, pointer;
 }
 
 *, *::before, *::after { box-sizing: border-box; }

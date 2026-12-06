@@ -16,25 +16,25 @@ const stems = [['drums', 'Drums'], ['bass', 'Bass'], ['chords', 'Keys'], ['lead'
     </div>
     <div class="mix" role="group" aria-label="Mixer"><span>Remix it</span>{stems.map(([id, n]) => <button data-stem={id} aria-pressed="true">{n}</button>)}</div>
     <ol class="list">{songs.map((s, i) => <li><button data-song={i} style={`--s:${s.color}`}><b>{s.title}</b><span>{s.mood}</span><i>{s.bpm} bpm</i></button></li>)}</ol>
-    <p class="foot">Six lofi songs, written as notes and played live in your browser, right down to the rain. Everything you poke in the room is tuned to the current chord.</p>
+    <p class="foot">Six songs for the hours when nobody replies. Played live in your browser, right down to the rain.</p>
   </div>
 </Window>
 
 <style>
-  .deck { min-height: 100%; background: #2a1030; color: var(--paper); display: flex; flex-direction: column; }
-  #viz { width: 100%; height: 150px; background: #150818; }
+  .deck { min-height: 100%; background: #171616; color: var(--paper); display: flex; flex-direction: column; }
+  #viz { width: 100%; height: 150px; background: #0d0c0c; }
   .now { padding: 16px 22px 4px; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
   .now b { font: 400 28px/1.1 var(--display); color: var(--pink); } .now span { opacity: .85; }
   .keys { display: flex; align-items: center; gap: 8px; padding: 10px 22px 14px; }
-  .keys button { width: 52px; height: 46px; display: grid; place-items: center; border: 2px solid var(--ink); background: var(--bone); color: var(--ink); box-shadow: 0 5px 0 #6d6963; }
-  .keys button:active { transform: translateY(5px); box-shadow: none; } .keys .big { width: 78px; background: var(--yellow); box-shadow: 0 5px 0 #a5722f; }
+  .keys button { width: 52px; height: 46px; display: grid; place-items: center; border: 2px solid var(--ink); background: var(--bone); color: var(--ink); box-shadow: 0 5px 0 #6a6967; }
+  .keys button:active { transform: translateY(5px); box-shadow: none; } .keys .big { width: 78px; background: var(--yellow); box-shadow: 0 5px 0 #7a7977; }
   .keys label { margin-left: auto; display: grid; font-size: 14px; font-weight: 600; } .keys input { accent-color: var(--pink); width: 130px; height: 24px; }
   .i-pause { display: none; } .deck.on .i-pause { display: block; } .deck.on .i-play { display: none; }
   .mix { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; padding: 0 22px 16px; } .mix span { font-weight: 600; margin-right: 6px; }
   .mix button { padding: 7px 14px 8px; border: 2px solid var(--paper); background: none; color: var(--paper); font-weight: 700; font-size: 14px; } .mix button[aria-pressed='true'] { background: var(--lime); border-color: var(--lime); color: var(--ink); }
-  .list { list-style: none; margin: 0; padding: 0; border-top: 2px solid #5b2c62; }
-  .list button { width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: baseline; text-align: left; padding: 12px 22px 13px; border: 0; border-bottom: 2px solid #5b2c62; background: none; color: inherit; }
-  .list button:hover { background: #43174c; } .list button.on { background: var(--s); color: var(--ink); } .list b { font-size: 17px; } .list span { font-size: 14px; } .list i { font-style: normal; font-size: 14px; }
+  .list { list-style: none; margin: 0; padding: 0; border-top: 2px solid #42413f; }
+  .list button { width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: baseline; text-align: left; padding: 12px 22px 13px; border: 0; border-bottom: 2px solid #42413f; background: none; color: inherit; }
+  .list button:hover { background: #2c2b29; } .list button.on { background: var(--pink); color: #fff; } .list b { font-size: 17px; } .list span { font-size: 14px; } .list i { font-style: normal; font-size: 14px; }
   .foot { padding: 16px 22px 20px; margin: 0 !important; font-size: 14px; }
   @container (max-width: 460px) { .list button { grid-template-columns: 1fr auto; } .list span { display: none; } .keys label { display: none; } }
 </style>

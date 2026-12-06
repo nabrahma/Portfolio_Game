@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/nabrahma/Portfolio_Game/actions/workflows/ci.yml/badge.svg)](https://github.com/nabrahma/Portfolio_Game/actions/workflows/ci.yml)
 
-A portfolio you walk into. Scroll to fly a camera around a cel-shaded 3D desk and into the TV. Inside is a working desktop: playable games, 3D art, Blender tools, a shader lab, a VFX lab and a bug hunt. Everything on the desk reacts when you poke it, and it all runs on a lofi soundtrack played live in the browser.
+A portfolio you walk into. Scroll to fly a camera around a monochrome, hand-inked 3D desk and into the TV. Inside is a working desktop: playable games, 3D art, Blender tools, a shader lab, a VFX lab and a bug hunt. Everything on the desk reacts when you touch it, and it all runs on a lofi soundtrack played live in the browser.
 
 **Built with** Astro, TypeScript, GSAP, Lenis, Three.js, WebGL 2 and the Web Audio API.
 
@@ -45,4 +45,4 @@ Start with [docs/updating.md](docs/updating.md) to change content, or [docs/how-
 
 ## Credits
 
-Type: Dela Gothic One, Michroma, Bricolage Grotesque, Gochi Hand and Modak, all under the SIL Open Font License. The 3D room, icons and music were made for this site.
+Type: Archivo Black, Michroma, Bricolage Grotesque and Modak, all under the SIL Open Font License. The 3D room, icons and music were made for this site. The frog is a fan drawing of Pepe, a character by Matt Furie.

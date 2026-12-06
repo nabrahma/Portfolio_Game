@@ -1,7 +1,7 @@
 ---
 import Window from '@/components/os/Window.astro';
 import { site } from '@/content/site';
-import { buddyArt } from '@/art/buddy';
+import { frogSip } from '@/art/frog';
 
 const roles = [
   { id: 'art', name: 'Technical artist', line: 'I make the scene, then I write the tool that makes the next one faster. Four of my Blender add-ons are public, and so is the Unity shader work in PS2CC.', go: [['tools', 'See the tools'], ['shaders', 'Play with shaders'], ['renders', 'Look at 3D art']] },
@@ -12,7 +12,7 @@ const roles = [
 
 <Window id="about">
   <div class="card">
-    <div class="face" aria-hidden="true"><svg viewBox="1620 690 240 190" set:html={buddyArt} /></div>
+    <div class="face" aria-hidden="true"><svg viewBox="0 20 242 260" set:html={frogSip} /></div>
     <div>
       <h3>{site.name}</h3>
       <p class="lead">I make small, strange games, the 3D scenes they could happen in, and the tools that get both done faster.</p>
@@ -24,7 +24,7 @@ const roles = [
     </div>
   </div>
 
-  <h3 class="pickhead" id="pick">Choose your fighter</h3>
+  <h3 class="pickhead" id="pick">Hiring for</h3>
   <div class="pick" role="tablist" aria-labelledby="pick">
     {roles.map((r, i) => <button role="tab" id={`role-${r.id}`} aria-selected={i === 0 ? 'true' : 'false'} aria-controls={`rp-${r.id}`} data-role={r.id}>{r.name}</button>)}
   </div>
@@ -38,7 +38,7 @@ const roles = [
 
 <style>
   .card { display: grid; grid-template-columns: 190px 1fr; gap: 26px; align-items: start; }
-  .face { background: #3c4668; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); overflow: hidden; }
+  .face { background: #d4231d; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); overflow: hidden; }
   .face svg { width: 100%; }
   .lead { font-size: 19px; line-height: 1.4; }
   dl { margin: 0; display: grid; gap: 6px; font-size: 15px; line-height: 1.4; }
@@ -48,8 +48,8 @@ const roles = [
   .pick { display: flex; flex-wrap: wrap; gap: 0; }
   .pick button { flex: 1 1 150px; padding: 13px 10px 14px; border: 3px solid var(--ink); margin-right: -3px; background: var(--cream); font: 700 16px/1.1 var(--body); }
   .pick button:last-child { margin-right: 0; }
-  .pick button[aria-selected='true'] { background: var(--pink); }
-  .rolep { border: 3px solid var(--ink); margin-top: -3px; padding: 20px 22px 24px; background: #fffdf0; }
+  .pick button[aria-selected='true'] { background: var(--pink); color: #fff; }
+  .rolep { border: 3px solid var(--ink); margin-top: -3px; padding: 20px 22px 24px; background: #f6f4f0; }
   .rolep[hidden] { display: none; }
   @container (max-width: 560px) { .pick { flex-direction: column; } .pick button { flex: none; margin: 0 0 -3px; text-align: left; padding-left: 18px; } .card { grid-template-columns: 1fr; } .face { max-width: 170px; } }
 </style>

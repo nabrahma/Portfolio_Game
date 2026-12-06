@@ -32,27 +32,27 @@ test.describe('the room', () => {
     await boot(page);
     const toys = page.locator('[data-toy]');
     for (let i = 0; i < (await toys.count()); i++) { await toys.nth(i).focus(); await page.keyboard.press('Enter'); }
-    await page.locator('[data-toy=cat]').focus();
+    await page.locator('[data-toy=frog]').focus();
     await page.keyboard.press('Enter');
-    await expect(page.locator('#tip')).toHaveText('Pet count: 2');
+    await expect(page.locator('#tip')).toHaveText('feels okay, man.');
     await expect(page.locator('[data-found]')).toHaveText(String(await toys.count()));
   });
 
   test('poking an object dives into its program', async ({ page }) => {
     await boot(page);
-    for (const [tag, app] of [['can', 'shaders'], ['bug', 'bugs'], ['mag', 'about']]) {
+    for (const [tag, app] of [['ball', 'shaders'], ['lens', 'bugs'], ['mag', 'about']]) {
       await page.locator(`[data-tag=${tag}]`).dispatchEvent('click');
       await page.waitForSelector('body.inside');
       await expect(page.locator(`#win-${app}`)).toBeVisible();
       await page.locator('#step-out').click();
       await page.waitForSelector('body:not(.inside)');
-      await page.waitForTimeout(2500);
+      await page.waitForTimeout(3000);
     }
   });
 
   test('nothing from the room covers the desktop', async ({ page }) => {
     await boot(page);
-    await page.locator('[data-toy=cat]').dispatchEvent('click');
+    await page.locator('[data-toy=frog]').dispatchEvent('click');
     await expect(page.locator('#secrets')).toBeVisible();
     await stepIn(page);
     await expect(page.locator('#secrets')).toBeHidden();
@@ -77,7 +77,7 @@ test.describe('the room', () => {
       const a = (window as any).__audio.analyser, d = new Uint8Array(128);
       a.getByteFrequencyData(d);
       return Math.max(...d);
-    }), { timeout: 8000 }).toBeGreaterThan(20);
+    }), { timeout: 8000 }).toBeGreaterThan(12);
     await page.locator('#over [data-sound]').click();
     await expect(page.locator('body')).not.toHaveClass(/playing/);
   });

@@ -33,7 +33,7 @@ export const games: Game[] = [
       { k: 'The scope', v: 'One room, one timer, two kinds of order. Small enough to finish in three days.' },
     ],
     controls: 'WASD or arrows to move, E to interact, spin the mouse to survive',
-    cover: img('customer-service-cover'), shots: set('customer-service', [2, 3, 4, 1, 5]), embed: 18099714, link: 'https://nabaskarbrahma.itch.io/customer-service', color: '#2e9c93', done: true,
+    cover: img('customer-service-cover'), shots: set('customer-service', [2, 3, 4, 1, 5]), embed: 18099714, link: 'https://nabaskarbrahma.itch.io/customer-service', color: '#d4231d', done: true,
   },
   {
     slug: 'hold-the-line', title: 'Hold The Line', genre: 'First-person operator horror', made: 'Vertical slice', tools: ['Unity', 'C#', 'Blender', 'Photoshop'],
@@ -44,7 +44,7 @@ export const games: Game[] = [
       { k: 'The scope', v: 'A slice of a larger idea, built to prove the mechanic, the mood and the lighting first.' },
     ],
     controls: 'Mouse to interact, drag to connect plugs',
-    cover: img('hold-the-line-cover'), shots: set('hold-the-line', [5, 1, 2, 3, 4, 6]), video: 'Ku3urtPhr34', link: 'https://nabaskarbrahma.itch.io/hold-the-line', color: '#1f6f2e', done: true,
+    cover: img('hold-the-line-cover'), shots: set('hold-the-line', [5, 1, 2, 3, 4, 6]), video: 'Ku3urtPhr34', link: 'https://nabaskarbrahma.itch.io/hold-the-line', color: '#d4231d', done: true,
   },
   {
     slug: 'no-way-out', title: 'No Way Out', genre: 'First-person psychological horror', made: '11 days, Callidus Jam', tools: ['Unity', 'C#'],
@@ -55,7 +55,7 @@ export const games: Game[] = [
       { k: 'The length', v: 'Five to seven minutes, with one ending.' },
     ],
     controls: 'WASD to move, E to interact, F for the flashlight',
-    cover: img('no-way-out-cover'), shots: set('no-way-out', [4, 2, 3, 1, 5]), embed: 15211259, link: 'https://nabaskarbrahma.itch.io/no-way-out-web', color: '#a93b22', done: true,
+    cover: img('no-way-out-cover'), shots: set('no-way-out', [4, 2, 3, 1, 5]), embed: 15211259, link: 'https://nabaskarbrahma.itch.io/no-way-out-web', color: '#d4231d', done: true,
   },
   {
     slug: 'dealer-of-numbers', title: 'Dealer of Numbers', genre: 'Dice game, mobile vertical slice', made: 'Jam game, rebuilt', tools: ['Unity', 'URP', 'Shader Graph', 'VFX Graph'],
@@ -65,6 +65,6 @@ export const games: Game[] = [
       { k: 'Tech art', v: 'Dissolve, hit-flash and scrolling-UV shaders, written in HLSL and again in Shader Graph. Four effects built for low overdraw on a phone. A rigged 3D dealer and a 2D sprite character.' },
       { k: 'QA', v: 'Edit Mode and Play Mode tests on every push, a written test plan, and a bug log with steps, severity and video.' },
     ],
-    shots: [], color: '#a3259c', done: false,
+    shots: [], color: '#d4231d', done: false,
   },
 ];

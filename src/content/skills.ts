@@ -9,9 +9,9 @@ export type Track = 'code' | 'art' | 'qa';
 export interface Skill { id: string; track: Track; name: string; proof: string; done: boolean; from?: string[] }
 
 export const tracks: Record<Track, { label: string; color: string; line: string }> = {
-  code: { label: 'Programming', color: '#6f79dc', line: 'Systems that stay readable after the jam ends.' },
-  art: { label: 'Technical art', color: '#f0438f', line: 'The bridge between what artists want and what a phone can draw.' },
-  qa: { label: 'QA', color: '#6ccb3f', line: 'Breaking things on purpose, then writing down how.' },
+  code: { label: 'Programming', color: '#b9b5b0', line: 'Systems that stay readable after the jam ends.' },
+  art: { label: 'Technical art', color: '#e0473f', line: 'The bridge between what artists want and what a phone can draw.' },
+  qa: { label: 'QA', color: '#efece7', line: 'Breaking things on purpose, then writing down how.' },
 };
 
 export const skills: Skill[] = [

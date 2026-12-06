@@ -28,9 +28,9 @@ const defs: Record<string, Def> = {
     frag: `float n = fbm(vP * scale);
 float cut = amount * 1.1 - .05;
 if (n < cut) discard;
-vec3 c = toon(vec3(.94, .26, .56), vN);
+vec3 c = toon(vec3(.62, .61, .6), vN);
 float glow = 1. - smoothstep(cut, cut + edge, n);
-c = mix(c, mix(vec3(1., .35, .1), vec3(1., .9, .4), glow), step(.05, glow));
+c = mix(c, mix(vec3(.83, .14, .11), vec3(1., .8, .7), glow), step(.05, glow));
 gl_FragColor = vec4(c, 1.);`,
   },
   flash: {
@@ -39,8 +39,8 @@ gl_FragColor = vec4(c, 1.);`,
     vert: `float k = exp(-hitAge / hold * 4.) * cos(hitAge * 26.);
 p.y *= 1. - squash * k; p.xz *= 1. + squash * .6 * k;`,
     frag: `float k = clamp(1. - hitAge / hold, 0., 1.);
-vec3 c = toon(vec3(.18, .61, .58), vN);
-c = mix(c, vec3(.88, .2, .15), smoothstep(0., .5, k));
+vec3 c = toon(vec3(.5, .49, .48), vN);
+c = mix(c, vec3(.83, .14, .11), smoothstep(0., .5, k));
 c = mix(c, vec3(1.), step(.6, k));
 gl_FragColor = vec4(c, 1.);`,
   },
@@ -51,7 +51,7 @@ gl_FragColor = vec4(c, 1.);`,
 float a = fbm(q + vec3(time * speed, 0., time * .1));
 float b = fbm(q * 1.4 - vec3(time * speed * .6, a * warp * 3., 0.));
 float v = a * .5 + b * .7;
-vec3 c = v > .68 ? vec3(1., .93, .6) : v > .58 ? vec3(.96, .57, .2) : v > .48 ? vec3(.87, .28, .16) : vec3(.3, .07, .16);
+vec3 c = v > .68 ? vec3(.94, .92, .9) : v > .58 ? vec3(.83, .14, .11) : v > .48 ? vec3(.4, .07, .06) : vec3(.07);
 gl_FragColor = vec4(c, 1.);`,
   },
   toon: {
@@ -59,9 +59,9 @@ gl_FragColor = vec4(c, 1.);`,
     knobs: { steps: { label: 'Steps', min: 1, max: 6, value: 3 }, rim: { label: 'Rim light', min: 0, max: 1, value: 0.5 } },
     frag: `float l = dot(vN, normalize(vec3(.5, .8, .6))) * .5 + .5;
 float s = floor(l * floor(steps + .5) + .35) / floor(steps + .5);
-vec3 c = mix(vec3(.26, .04, .25), vec3(.96, .71, .19), clamp(s, 0., 1.));
+vec3 c = mix(vec3(.1), vec3(.85, .84, .82), clamp(s, 0., 1.));
 float f = 1. - max(dot(vN, vV), 0.);
-c = mix(c, vec3(.94, .26, .56), step(1. - rim * .55, f));
+c = mix(c, vec3(.83, .14, .11), step(1. - rim * .55, f));
 if (f > .86) c = vec3(.08);
 gl_FragColor = vec4(c, 1.);`,
   },
@@ -72,7 +72,7 @@ gl_FragColor = vec4(c, 1.);`,
 p.x += g * .35;`,
     frag: `float f = pow(1. - abs(dot(vN, vV)), 1.6);
 float s = smoothstep(.3, .7, fract(vP.y * lines * .25 - time * .8));
-vec3 c = mix(vec3(.15, .45, 1.), vec3(.45, 1., .85), f);
+vec3 c = mix(vec3(.6, .08, .07), vec3(1., .55, .5), f);
 gl_FragColor = vec4(c, clamp(f + s * .3 + .06, 0., 1.));`,
   },
   ps2: {
@@ -102,7 +102,7 @@ export function create(host: HTMLElement) {
   // A poster-style starburst floor behind everything.
   const floor = new THREE.Mesh(new THREE.CircleGeometry(7, 64), new THREE.ShaderMaterial({
     vertexShader: 'varying vec2 p; void main(){ p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: 'varying vec2 p; void main(){ float a = atan(p.y, p.x), r = length(p); float s = step(0., sin(a * 18.)); gl_FragColor = vec4(mix(vec3(.15, .14, .18), vec3(.19, .175, .22), s), 1.); gl_FragColor.rgb *= smoothstep(7., 2., r); }',
+    fragmentShader: 'varying vec2 p; void main(){ float a = atan(p.y, p.x), r = length(p); float s = step(0., sin(a * 18.)); gl_FragColor = vec4(mix(vec3(.12), vec3(.15), s), 1.); gl_FragColor.rgb *= smoothstep(7., 2., r); }',
   }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -1.35;

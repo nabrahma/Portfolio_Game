@@ -6,7 +6,7 @@ import { audio } from '../audio/engine';
 THREE.ColorManagement.enabled = false; // poster inks: the hex in code is the hex on screen
 
 const MAX = 3000;
-const PAL = { white: '#fff6d8', yellow: '#f6b631', orange: '#f3923b', red: '#e14b35', pink: '#f0438f', lime: '#6ccb3f', peri: '#6f79dc', smoke: '#4b4543', teal: '#59d6c8' };
+const PAL = { white: '#efece7', yellow: '#f2dcc2', orange: '#e8542e', red: '#d4231d', pink: '#d4231d', lime: '#d6d3ce', peri: '#6d6a68', smoke: '#3b3939', teal: '#b4b1ad' };
 const col = (c: keyof typeof PAL) => new THREE.Color(PAL[c]);
 
 interface P { pos: THREE.Vector3; vel: [number, number, number]; life: number; size: number; c0: keyof typeof PAL; c1: keyof typeof PAL; shape: 0 | 1 | 2 | 3; grav?: number; drag?: number; delay?: number; grow?: number }
@@ -54,18 +54,18 @@ export function create(host: HTMLElement) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-  renderer.setClearColor(new THREE.Color(0.114, 0.106, 0.133));
+  renderer.setClearColor(new THREE.Color(0.09, 0.087, 0.087));
   host.prepend(renderer.domElement);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
 
   // Floor and crate
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShaderMaterial({
     vertexShader: 'varying vec3 w; void main(){ w = (modelMatrix * vec4(position, 1.)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.); }',
-    fragmentShader: 'varying vec3 w; void main(){ vec2 g = abs(fract(w.xz) - .5); vec2 f = fwidth(w.xz); float l = max(smoothstep(.5 - f.x * 1.5, .5, g.x), smoothstep(.5 - f.y * 1.5, .5, g.y)); float d = smoothstep(11., 2., length(w.xz)); vec3 c = mix(vec3(.953, .573, .231) * .62, vec3(.08), l); gl_FragColor = vec4(mix(vec3(.114, .106, .133), c, d), 1.); }',
+    fragmentShader: 'varying vec3 w; void main(){ vec2 g = abs(fract(w.xz) - .5); vec2 f = fwidth(w.xz); float l = max(smoothstep(.5 - f.x * 1.5, .5, g.x), smoothstep(.5 - f.y * 1.5, .5, g.y)); float d = smoothstep(11., 2., length(w.xz)); vec3 c = mix(vec3(.36, .355, .35), vec3(.08), l); gl_FragColor = vec4(mix(vec3(.09, .087, .087), c, d), 1.); }',
   }));
   floor.rotation.x = -Math.PI / 2;
   scene.add(floor);
-  const crate = new THREE.Group(), face = ['#c98a4b', '#8f5a2c', '#e2ab68', '#5d3a1c', '#b5783c', '#704620'].map((c) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c) }));
+  const crate = new THREE.Group(), face = ['#8f8c89', '#4a4848', '#b4b1ad', '#2b2a2a', '#6d6a68', '#3b3939'].map((c) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c) }));
   const box = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), face);
   box.add(new THREE.LineSegments(new THREE.EdgesGeometry(box.geometry), new THREE.LineBasicMaterial({ color: 0x151312 })));
   crate.add(box);

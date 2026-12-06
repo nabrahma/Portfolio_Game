@@ -25,7 +25,7 @@ export function focusWin(el: HTMLElement) {
   tabs();
 }
 
-export function openApp(id: string, from?: Element | null) {
+export function openApp(id: string) {
   const el = win(id);
   if (!el) return;
   if (el.dataset.closing) finishClose(el); // reopened mid-animation
@@ -44,9 +44,7 @@ export function openApp(id: string, from?: Element | null) {
   el.focus({ preventScroll: true });
 
   if (!still) {
-    const b = from?.getBoundingClientRect();
-    if (b && !small()) zoomRect([b.left, b.top, b.width, b.height], [x, y, w, h]);
-    gsap.fromTo(el, { scale: 0.86, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, delay: b ? 0.16 : 0, ease: 'back.out(1.7)', clearProps: 'transform,opacity', onComplete: () => hooks.get(id)?.resize?.() });
+    gsap.fromTo(el, { scale: 0.96, opacity: 0, y: 14 }, { scale: 1, opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', clearProps: 'transform,opacity', onComplete: () => hooks.get(id)?.resize?.() });
   }
   opened.add(id);
   progress();
@@ -72,16 +70,6 @@ export function closeWin(el: HTMLElement) {
 }
 
 function nudge(el: HTMLElement) { if (!still) gsap.fromTo(el, { rotation: -1.4 }, { rotation: 0, duration: 0.6, ease: 'elastic.out(1.4, 0.3)', clearProps: 'transform' }); }
-
-/** The outline that flies out of an icon, the way old desktops did it. */
-function zoomRect(a: number[], b: number[]) {
-  for (let i = 0; i < 3; i++) {
-    const r = document.createElement('div');
-    r.className = 'zoomrect';
-    os().append(r);
-    gsap.fromTo(r, { left: a[0], top: a[1], width: a[2], height: a[3] }, { left: b[0], top: b[1], width: b[2], height: b[3], duration: 0.22, delay: i * 0.05, ease: 'steps(6)', onComplete: () => r.remove() });
-  }
-}
 
 function tabs() {
   const bar = document.getElementById('tabs')!;
@@ -154,7 +142,7 @@ export function initWM() {
   // Anything with data-open launches a program: icons, buttons inside other programs, links.
   document.addEventListener('click', (e) => {
     const b = (e.target as Element).closest<HTMLElement>('[data-open]');
-    if (b) openApp(b.dataset.open!, b);
+    if (b) openApp(b.dataset.open!);
   });
   addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !document.body.classList.contains('inside')) return;

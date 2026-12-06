@@ -14,7 +14,7 @@ const $ = (id: string) => document.getElementById(id)!;
 history.scrollRestoration = 'manual';
 scrollTo(0, 0);
 
-const lenis = new Lenis({ lerp: calm ? 1 : 0.085, wheelMultiplier: 0.85 });
+const lenis = new Lenis({ lerp: calm ? 1 : 0.065, wheelMultiplier: 0.8 });
 gsap.ticker.add((t) => lenis.raf(t * 1000));
 gsap.ticker.lagSmoothing(0);
 
@@ -35,7 +35,6 @@ const launch = (id: string) => {
 
 const world = await createWorld($('room') as HTMLCanvasElement, JSON.parse($('room-pics').textContent!), {
   progress: (k) => { $('veil-bar').style.width = `${Math.round(k * 100)}%`; },
-  hover: (p) => { if (!p) return; },
   poke: (p, hit, x, y) => touch(p, hit, x, y),
   dock(inside) {
     document.body.classList.toggle('inside', inside);
@@ -45,7 +44,7 @@ const world = await createWorld($('room') as HTMLCanvasElement, JSON.parse($('ro
     if (!inside) return;
     audio.sfx.open();
     if (pending) { const id = pending; pending = null; setTimeout(() => launch(id), 200); }
-    else if (!visits) setTimeout(() => document.body.classList.contains('inside') && openApp('about', document.querySelector('[data-open=about]')), 350);
+    else if (!visits) setTimeout(() => document.body.classList.contains('inside') && openApp('about'), 350);
     visits++;
   },
 }).catch((err) => { console.warn('No WebGL, going straight to the desktop.', err); return null; });
@@ -56,7 +55,7 @@ function touch(p: Prop, hit: Parameters<Prop['poke']>[0], x: number, y: number) 
   discover(p.id);
   if (line && line !== ' ') say(line, x, y);
   if (p.id === 'tv') { if (on) goIn(); else setPower(true); return; }
-  if (p.app && line !== ' ') setTimeout(() => goIn(p.app), calm ? 0 : 750);
+  if (p.app && line !== ' ') setTimeout(() => goIn(p.app), calm ? 0 : 850);
 }
 const onScreen = (el: Element) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top] as const; };
 
@@ -171,6 +170,16 @@ let at = 0;
 addEventListener('keydown', (e) => { at = e.key === code[at] ? at + 1 : e.key === code[0] ? 1 : 0; if (at === code.length) { at = 0; toast('Cheats enabled', 'Infinite lives. Finite chai.'); party(); } });
 
 // ------------------------------------------------------------- curtain up
+// Paint the first window once behind the loading screen, so opening it later doesn't hitch.
+const firstWin = $('win-about');
+Object.assign(firstWin.style, { left: '120px', top: '80px', width: '780px', height: '600px', opacity: '0.01' });
+firstWin.hidden = false;
+document.body.classList.add('warm');
+await new Promise((ok) => setTimeout(ok, 350));
+document.body.classList.remove('warm');
+firstWin.hidden = true;
+firstWin.style.opacity = '';
+
 lenis.resize();
 const deep = location.hash.slice(1), direct = deep && document.getElementById(`win-${deep}`);
 if (direct) {
@@ -184,5 +193,5 @@ if (direct) {
   gsap.delayedCall(calm ? 0 : 0.35, () => setPower(true));
   world?.enter();
 }
-gsap.to('#veil', { clipPath: 'circle(0% at 50% 50%)', duration: calm ? 0 : 0.7, ease: 'power3.in', startAt: { clipPath: 'circle(120% at 50% 50%)' }, onComplete: () => $('veil').remove() });
+gsap.to('#veil', { opacity: 0, duration: calm ? 0 : 1.1, ease: 'power2.inOut', onComplete: () => $('veil').remove() });
 document.body.classList.add('ready');
