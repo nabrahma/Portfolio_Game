@@ -98,7 +98,9 @@ body.inside .attract { display: none; }
 .at-frog { position: absolute; left: 50%; bottom: -4cqh; height: 84cqh; transform: translateX(-50%); overflow: visible; }
 .at-frog .steam { animation: steam 4s ease-in-out infinite alternate; } @keyframes steam { from { transform: translateY(6px); opacity: .25; } to { transform: translateY(-8px); opacity: .65; } }
 .at-press { position: absolute; right: 5cqw; bottom: 6cqh; margin: 0; font: 700 6.4cqh/1 var(--body); color: #efece7; animation: blink 2.6s ease-in-out infinite; } @keyframes blink { 50% { opacity: .25; } }
-.at-scan { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgb(0 0 0 / .2) 0 2px, transparent 2px 5px), radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / .55)); }
+.at-scan { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgb(0 0 0 / .2) 0 .9cqh, transparent .9cqh 2.2cqh), radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / .55)); }
+/* On a phone the TV is so small that scanlines turn into moving bands. */
+@media (pointer: coarse) { .at-scan { background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / .55)); } }
 .boot { position: absolute; inset: 0; z-index: 30; background: #0a0907; pointer-events: none; overflow: hidden; }
 .boot-line { position: absolute; left: 0; right: 0; top: 50%; height: 6px; margin-top: -3px; background: #fff; transform: scaleX(0); }
 @media (prefers-reduced-motion: reduce) { .at-frog .steam, .at-press { animation: none; } }

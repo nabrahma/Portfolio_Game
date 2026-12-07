@@ -118,9 +118,16 @@ const stops = [
 
   @media (max-width: 640px) {
     .hud-top { padding: 12px; gap: 8px; } .hud-top h1 { font-size: 13px; padding: 8px 10px 9px; } .hud-top h1 span { font-size: 12px; } .hud-top h1 em { display: none; }
-    .hud-top nav { gap: 5px; } .chip { padding: 0 13px; font-size: 14px; } .hud-top nav [data-track] { display: none; }
-    .hello { left: 12px; bottom: 16px; right: 12px; } .role { left: 50%; bottom: 76px; transform: translateX(-50%); white-space: nowrap; font-size: 14px; } .stop { left: 12px; bottom: 22px; max-width: calc(100vw - 24px); }
-    .secrets { top: 66px; right: 12px; bottom: auto; font-size: 13px; }
+    /* Buttons sit where the thumb is, and leave the art clear. */
+    .hud-top nav { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); gap: 8px; } .hud-top nav .chip { justify-content: center; min-height: 50px; } .hud-top nav .go { flex: 1; } .hud-top nav [data-track] { display: none; }
+    .hello { left: 12px; bottom: calc(74px + env(safe-area-inset-bottom)); right: 12px; } .hello .hint { font-size: 15px; padding: 9px 18px 10px 14px; } .hello svg { width: 15px; height: 20px; } .role { left: 50%; top: 12px; bottom: auto; transform: translateX(-50%); white-space: nowrap; font-size: 14px; padding: 8px 13px 9px; } .stop { left: 12px; bottom: calc(82px + env(safe-area-inset-bottom)); max-width: calc(100vw - 24px); } .stop p { max-width: 288px; }
+    .secrets { top: 12px; right: 12px; bottom: auto; font-size: 13px; } #over:not(.scrolled) .secrets { top: 56px; }
+  }
+  /* A phone on its side: keep the words small and out of the way. */
+  @media (max-height: 480px) {
+    .role { display: none; } .hud-top { padding: 10px 16px; } .hud-top h1 { font-size: 13px; padding: 6px 10px 7px; } .hud-top h1 span { font-size: 12px; } .hud-top nav .chip { min-height: 44px; padding: 0 14px; font-size: 13px; } .hud-top nav [data-track] { display: none; }
+    .hello { bottom: 8px; } .hello .hint { font-size: 13px; padding: 7px 15px 8px 12px; } .hello svg { width: 12px; height: 16px; } .secrets { bottom: 10px; right: 16px; font-size: 12px; padding: 6px 10px 7px; }
+    .stop { left: 16px; bottom: 12px; } .stop h2 { font-size: 24px; } .stop p { font-size: 14px; padding: 7px 12px 8px; margin-bottom: 8px; } .tag i { transform: scale(.7); }
   }
   @media (prefers-reduced-motion: reduce) { .hello .hint svg, .veil svg { animation: none; } }
 </style>

@@ -37,6 +37,7 @@ const world = await createWorld($('room') as HTMLCanvasElement, JSON.parse($('ro
   progress: (k) => { $('veil-bar').style.width = `${Math.round(k * 100)}%`; },
   poke: (p, hit, x, y, at) => touch(p, hit, x, y, at),
   say,
+  slow() { toast('Best on a computer', 'This room is a lot for a phone. Everything still works.'); },
   dock(inside) {
     document.body.classList.toggle('inside', inside);
     $('os').inert = !inside;

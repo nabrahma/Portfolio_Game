@@ -40,11 +40,16 @@ void main() {
 
 /** Shared by the toon shader and the wall: one halftone screen, \`k\` is how much ink to lay down, 0 to 1. */
 export const DOTS = /* glsl */ `
+float spots(vec2 q, float w, float k) {
+  float r = sqrt(clamp(k, 0., .78) / 3.1416), d = length(fract(q) - .5);
+  return smoothstep(r + w * .75, r - w * .75, d) * smoothstep(0., .05, k);
+}
 float halftone(vec2 p, float k) {
   vec2 q = mat2(.7071, -.7071, .7071, .7071) * p;
-  float w = max(length(dFdx(q)), length(dFdy(q))), r = sqrt(clamp(k, 0., .78) / 3.1416), d = length(fract(q) - .5);
-  float on = smoothstep(r + w * .75, r - w * .75, d) * smoothstep(0., .05, k);
-  return mix(on, k, smoothstep(.34, .62, w));
+  float w = max(length(dFdx(q)), length(dFdy(q)));
+  // Dots too small to see clearly swap for dots twice the size, so a phone gets a pattern and not a blur.
+  float l = max(0., log2(w * 7.2)), a = exp2(floor(l));
+  return mix(spots(q / a, w / a, k), spots(q / (a * 2.), w / (a * 2.), k), smoothstep(.45, 1., fract(l)));
 }
 float cloud(vec3 p) { return .5 + .25 * (sin(p.x * 1.3 + sin(p.z * 1.7 + p.y)) + sin(p.z * 1.1 + sin(p.x * .9 - p.y * 1.6))); }`;
 

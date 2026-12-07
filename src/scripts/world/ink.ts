@@ -3,6 +3,8 @@ import * as THREE from 'three';
 
 const FRAG = /* glsl */ `
 precision highp float;
+// Without this, phones read depth at low precision and every rounding step becomes a black line across the room.
+precision highp sampler2D;
 uniform sampler2D tC, tD, tN; uniform vec2 px; uniform float lit, time, near, far, grain;
 in vec2 uv; out vec4 o;
 float iz(vec2 p) { return (far - texture(tD, p).r * (far - near)) / (near * far); }

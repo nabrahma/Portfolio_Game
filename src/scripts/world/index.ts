@@ -20,12 +20,12 @@ export const STOPS: [number, number][] = [[0.15, 0.31], [0.38, 0.53], [0.6, 0.75
 type V3 = [number, number, number];
 interface Key { p: number; pos: V3; look: V3 }
 const route = (tall: boolean): Key[] => tall
-  ? [{ p: 0, pos: [0, 16.5, 26.5], look: [0, 3.0, 1.0] }, { p: 0.23, pos: [1.6, 9, 15.5], look: [1.1, 0.8, 3.4] }, { p: 0.455, pos: [1.8, 10.4, 11], look: [2.2, 9.9, -6] }, { p: 0.675, pos: [-1.2, 9.5, 18], look: [-1.6, 0.6, 5.6] }, { p: 0.85, pos: [0, 4.2, 13.5], look: [0, 3.48, -1.8] }]
+  ? [{ p: 0, pos: [0, 17.5, 28.0], look: [0, 3.7, 1.0] }, { p: 0.23, pos: [1.6, 9, 15.5], look: [1.1, 0.8, 3.4] }, { p: 0.455, pos: [0, 10.6, 14.2], look: [0, 10.0, -6.15] }, { p: 0.675, pos: [-1.2, 9.5, 18], look: [-1.6, 0.6, 5.6] }, { p: 0.85, pos: [0, 4.2, 13.5], look: [0, 3.48, -1.8] }]
   : [{ p: 0, pos: [0, 12.2, 23.3], look: [0, 1.92, 0.4] }, { p: 0.23, pos: [0.4, 5.9, 11.6], look: [0.6, 0.75, 2.2] }, { p: 0.455, pos: [8.0, 5.7, 4.9], look: [8.9, 3.5, -6.15] }, { p: 0.675, pos: [-3.2, 5.4, 11.2], look: [-3.9, 1.1, 0.4] }, { p: 0.85, pos: [0, 4.0, 8.4], look: [0, 3.48, -1.8] }];
 
 // Where things stand when the window is tall and narrow: x, z, turn, height. Anything not listed is put away.
 const TALL: Record<string, [number, number, number, number?]> = {
-  name: [0, -2.6, 0, 7.05], surname: [0, -2.6, 0, 5.98], restroom: [-2.25, -6.15, 0, 8.5], fridge: [2.25, -6.15, 0, 8.5],
+  name: [0, -2.6, 0, 7.05], surname: [0, -2.6, 0, 5.98], restroom: [-2.15, -6.15, 0, 8.4], fridge: [2.15, -6.15, 0, 8.4], woods: [-2.1, -6.15, 0, 13.1], jersey: [2.1, -6.15, 0, 13.1],
   tv: [0, -1.9, 0], scarf: [0, -6.15, 0, 7.2],
   tapes: [-3.75, 1.0, 0.1], frog: [3.75, 1.1, -0.2], console: [0.5, 3.0, 0], pad: [0.5, 5.4, 0], ball: [-4.1, 3.9, 0], 'customer-service': [4.0, 3.9, -0.06], 'hold-the-line': [4.0, 6.2, -0.06], pocket: [3.9, 8.75, -0.1], dice: [-1.1, 6.95, 0.2],
   floppy: [-3.7, 5.4, 0.1], drums: [-2.4, 9.4, 0.08], phone: [1.5, 8.7, -0.1], mag: [3.5, 11.9, -0.08], lighter: [1.8, 7.0, 0], lens: [0.9, 11.6, 0.4],
@@ -45,7 +45,7 @@ function quadMatrix(w: number, h: number, q: THREE.Vector2[]) {
 
 const loadImg = (src: string) => new Promise<HTMLImageElement | null>((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 
-export interface WorldEvents { poke(p: Prop, hit: THREE.Object3D | null, x: number, y: number, at?: THREE.Vector3): void; say(text: string, x: number, y: number): void; dock(inside: boolean): void; progress(k: number): void }
+export interface WorldEvents { poke(p: Prop, hit: THREE.Object3D | null, x: number, y: number, at?: THREE.Vector3): void; say(text: string, x: number, y: number): void; dock(inside: boolean): void; progress(k: number): void; slow(): void }
 
 export async function createWorld(canvas: HTMLCanvasElement, srcs: Record<string, string>, on: WorldEvents) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' });
@@ -64,8 +64,9 @@ export async function createWorld(canvas: HTMLCanvasElement, srcs: Record<string
   const img: Record<string, HTMLImageElement | null> = Object.fromEntries(names.map((n, i) => [n, loaded[i] as HTMLImageElement | null]));
 
   // ----------------------------------------------------------- build
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 0.4, 70), ink = createInk(renderer, cam, weak ? 0 : 4);
-  const coarse = matchMedia('(pointer: coarse)').matches, sun = new THREE.DirectionalLight('#ffffff', 1);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, 1, 70), coarse = matchMedia('(pointer: coarse)').matches;
+  // A phone's pixels are so small that sharpness beats smoothing, and it can't afford both.
+  const ink = createInk(renderer, cam, weak || coarse ? 0 : 4), sun = new THREE.DirectionalLight('#ffffff', 1);
   sun.position.copy(LIGHT);
   sun.castShadow = true;
   sun.shadow.mapSize.setScalar(weak ? 1024 : coarse ? 2048 : 4096);
@@ -93,12 +94,17 @@ export async function createWorld(canvas: HTMLCanvasElement, srcs: Record<string
   let vw = 0, vh = 0, W = 0, H = 0, keys: Key[] = [], tall = false, resized = true, quality = weak ? 0.4 : 1;
   let posCurve!: THREE.CatmullRomCurve3, lookCurve!: THREE.CatmullRomCurve3;
   const centre = new THREE.Vector3(), dockPos = new THREE.Vector3(), corners = [0, 1, 2, 3].map(() => new THREE.Vector3()), flat = [0, 1, 2, 3].map(() => new THREE.Vector2());
+  const probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;top:0;width:0;height:100lvh;visibility:hidden;pointer-events:none';
+  document.body.append(probe);
   function measure() {
     resized = false;
-    vw = document.documentElement.clientWidth; vh = innerHeight;
+    vw = document.documentElement.clientWidth;
+    // On phones the address bar slides away as you scroll. Size for the taller view once, or the whole room would jump.
+    vh = coarse ? Math.max(innerHeight, probe.offsetHeight) : innerHeight;
     const a = vw / vh;
     tall = a < 0.9;
-    renderer.setPixelRatio(clamp(devicePixelRatio, coarse ? 1 : 1.5, coarse ? 1.5 : 1.75) * quality);
+    renderer.setPixelRatio((coarse ? Math.min(devicePixelRatio, 2.4, Math.sqrt(2.2e6 / (vw * vh))) : clamp(devicePixelRatio, 1.5, 1.75)) * quality);
     renderer.setSize(vw, vh);
     ink.resize();
     cam.fov = tall ? 42 : 32;
@@ -118,7 +124,7 @@ export async function createWorld(canvas: HTMLCanvasElement, srcs: Record<string
     lookCurve = new THREE.CatmullRomCurve3(keys.map((k) => new THREE.Vector3(...k.look)), false, 'centripetal');
     W = Math.max(vw, (vh * sw) / sh); H = (W * sh) / sw;
     Object.assign(screen.style, { width: `${W}px`, height: `${H}px` });
-    Object.assign(os.style, { width: `${vw}px`, height: `${vh}px`, left: `${(W - vw) / 2}px`, top: `${(H - vh) / 2}px` });
+    Object.assign(os.style, { width: `${vw}px`, height: coarse ? '100dvh' : `${vh}px`, left: `${(W - vw) / 2}px`, top: `${(H - vh) / 2}px` });
     renderer.shadowMap.needsUpdate = true;
   }
 
@@ -176,7 +182,7 @@ export async function createWorld(canvas: HTMLCanvasElement, srcs: Record<string
     if (over && !tagged.has(over)) { over.root.localToWorld(tmp.copy(over.at)).project(cam); spare.style.transform = `translate3d(${(((tmp.x + 1) / 2) * vw).toFixed(1)}px, ${Math.max(64, ((1 - tmp.y) / 2) * vh).toFixed(1)}px, 0)`; }
     for (const t of tags) {
       t.prop.root.localToWorld(tmp.copy(t.prop.at)).project(cam);
-      const x = ((tmp.x + 1) / 2) * vw, y = ((1 - tmp.y) / 2) * vh, off = !(t.prop.root.visible && tmp.z < 1 && x > 8 && x < vw - 8 && y > 60 && y < vh - 8 && p < 0.78 && intro < 0.05 && !trip);
+      const x = ((tmp.x + 1) / 2) * vw, y = ((1 - tmp.y) / 2) * vh, off = !(t.prop.root.visible && tmp.z < 1 && x > 8 && x < vw - 8 && y > 60 && y < innerHeight - (tall ? 86 : 8) && p < 0.78 && intro < 0.05 && !trip);
       if (!off) t.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       if (off !== t.off) { t.off = off; t.el.classList.toggle('off', off); }
     }
@@ -213,11 +219,25 @@ export async function createWorld(canvas: HTMLCanvasElement, srcs: Record<string
   audio.onBeat((n) => { if (!inside && !calm) props.forEach((q) => q.beat?.(n)); });
 
   // ----------------------------------------------------------- loop
-  let slow = 0, t = 0;
-  addEventListener('resize', () => { resized = true; });
+  let t = 0, skip = false;
+  addEventListener('resize', () => { if (!coarse || document.documentElement.clientWidth !== vw) resized = true; });
+  // Struggling machine? Trade sharpness for speed. If that doesn't help (some phones are simply capped at 30), give the sharpness back.
+  const floor = coarse ? 0.6 : 0.5, pace = { sum: 0, n: 0, was: 0, settled: false, told: false };
+  function adapt(ms: number) {
+    if (ms > 250 || intro > 0) return;
+    pace.sum += ms;
+    if (++pace.n < 50) return;
+    const avg = pace.sum / pace.n;
+    pace.sum = pace.n = 0;
+    if (!pace.settled) {
+      if (pace.was && avg > pace.was * 0.88) { quality /= 0.8; pace.settled = true; resized = true; } else if (avg > 26 && quality * 0.8 >= floor) { pace.was = avg; quality *= 0.8; resized = true; return; }
+      pace.was = 0;
+    }
+    if (coarse && !weak && avg > 45 && !pace.told) { pace.told = true; on.slow(); }
+  }
   measure();
   // Upload everything before the curtain rises, so nothing stutters the first time it's seen.
-  scene.traverse((o) => {
+  scene.traverseVisible((o) => {
     const m = (o as THREE.Mesh).material as (THREE.ShaderMaterial & { map?: THREE.Texture }) | undefined, tex = m?.uniforms?.map?.value ?? m?.map;
     if (tex) renderer.initTexture(tex);
   });
@@ -234,13 +254,15 @@ export async function createWorld(canvas: HTMLCanvasElement, srcs: Record<string
     if (inside) return;
     if (!calm) props.forEach((q) => q.tick?.(t));
     if (moved && !trip) { setOver(hitAt(moved.clientX, moved.clientY)?.prop ?? null); moved = null; }
-    if (performance.now() < motion.until) renderer.shadowMap.needsUpdate = true;
+    const busy = performance.now() < motion.until;
+    if (busy) renderer.shadowMap.needsUpdate = true;
+    adapt(ms);
+    // A phone resting on a still view draws every other frame, to stay cool.
+    skip = coarse && !busy && !trip && !intro && !skip && pos.distanceToSquared(goal) < 1e-5;
+    if (skip) return;
     ink.render(scene, t);
     glue();
     placeTags();
-    // Struggling machine? Trade sharpness for smoothness.
-    slow = ms > 26 ? slow + 1 : Math.max(0, slow - 0.5);
-    if (slow > 45 && quality > 0.5) { quality *= 0.78; slow = 0; resized = true; }
   });
 
   return {
